@@ -193,6 +193,18 @@ three chats and three profiles (replace these illustrative links with your own):
 }
 ```
 
+To switch between workspace files, set `MAVEN_WORKSPACE_CONFIG` before running
+the launcher. The path may be absolute or relative to this repository:
+
+```sh
+MAVEN_WORKSPACE_CONFIG=team.json python launcher.py doctor
+```
+
+In PowerShell, use `$env:MAVEN_WORKSPACE_CONFIG = "team.json"` and then run
+`python launcher.py doctor` or `python restore_workspace.py`. An explicitly
+selected file must exist; a missing path reports an error. Without this
+variable, Maven reads `workspace.local.json` as before.
+
 Windows accepts a mix of local Codex threads and web chats in `work_chats`:
 
 ```json

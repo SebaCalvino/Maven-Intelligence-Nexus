@@ -1,10 +1,29 @@
 """Validation of user-configured workspace destinations."""
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
+import workspace_common
 from workspace_common import split_work_chats, validate_workspace_config
 
 
 class WorkspaceConfigTests(unittest.TestCase):
+    def test_alternate_workspace_file_can_be_selected(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "team.json"
+            path.write_text('{"open_dot": false, "web_links": ["https://example.org/"]}', encoding="utf-8")
+            with patch.dict(os.environ, {"MAVEN_WORKSPACE_CONFIG": str(path)}):
+                self.assertEqual(workspace_common.workspace_settings()["web_links"],
+                                 ["https://example.org/"])
+            with (patch.object(workspace_common, "ROOT", Path(directory)),
+                  patch.dict(os.environ, {"MAVEN_WORKSPACE_CONFIG": "team.json"})):
+                self.assertFalse(workspace_common.workspace_settings()["open_dot"])
+            with patch.dict(os.environ, {"MAVEN_WORKSPACE_CONFIG": str(path) + ".missing"}):
+                with self.assertRaises(FileNotFoundError):
+                    workspace_common.workspace_settings()
+
     def test_mixed_chats_keep_local_threads_out_of_browser(self):
         local = "https://chatgpt.com/local/00000000-0000-4000-8000-000000000001"
         web = "https://chatgpt.com/c/example"
