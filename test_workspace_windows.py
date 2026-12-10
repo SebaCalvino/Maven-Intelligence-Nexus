@@ -8,6 +8,19 @@ import restore_workspace as windows
 
 
 class WindowsWorkspaceTests(unittest.TestCase):
+    def test_output_volume_can_be_skipped_or_customized(self):
+        for volume, expected in ((None, None), (25, "Simulacion: Volumen general de Windows al 25 %")):
+            with self.subTest(volume=volume):
+                output = StringIO()
+                with (patch.object(windows, "workspace_settings", return_value={"windows_output_volume": volume}),
+                      patch.object(windows, "monitor_areas", return_value={"primary": (0, 0, 1000, 800)}),
+                      redirect_stdout(output)):
+                    windows.restore_workspace(False)
+                if expected:
+                    self.assertIn(expected, output.getvalue())
+                else:
+                    self.assertNotIn("Volumen general de Windows", output.getvalue())
+
     def test_can_skip_dot_without_disabling_other_phases(self):
         output = StringIO()
         with (patch.object(windows, "workspace_settings", return_value={"open_dot": False}),

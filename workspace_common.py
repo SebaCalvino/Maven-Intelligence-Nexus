@@ -28,6 +28,9 @@ def validate_workspace_config(config):
         raise ValueError("open_claude_terminal debe ser true o false.")
     if not isinstance(config.get("open_dot", True), bool):
         raise ValueError("open_dot debe ser true o false.")
+    volume = config.get("windows_output_volume", 50)
+    if volume is not None and (type(volume) is not int or not 0 <= volume <= 100):
+        raise ValueError("windows_output_volume debe ser null o un entero de 0 a 100.")
     for key, pattern in (
         ("work_chats", CHAT_URL), ("claude_code", CLAUDE_URL), ("profiles", PROFILE_URL),
     ):

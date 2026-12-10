@@ -22,6 +22,7 @@ class WorkspaceConfigTests(unittest.TestCase):
         for config in ([], {"work_chats": "https://chatgpt.com/c/example"},
                        {"profiles": ["https://example.com/untrusted"]},
                        {"claude_code": [42]}, {"open_claude_desktop": "false"},
-                       {"open_claude_terminal": "false"}, {"open_dot": "false"}):
+                       {"open_claude_terminal": "false"}, {"open_dot": "false"},
+                       {"windows_output_volume": True}, {"windows_output_volume": 101}):
             with self.subTest(config=config), self.assertRaises(ValueError):
                 validate_workspace_config(config)
