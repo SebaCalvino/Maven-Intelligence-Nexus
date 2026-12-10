@@ -16,11 +16,17 @@ PROFILE_URL = r"https://(?:github\.com/[A-Za-z0-9-]+|x\.com/[A-Za-z0-9_]+)"
 def workspace_settings():
     path = ROOT / "workspace.local.json"
     config = json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
-    for key, limit, pattern in (
-        ("work_chats", 2, CHAT_URL), ("claude_code", 3, CLAUDE_URL), ("profiles", 2, PROFILE_URL),
+    return validate_workspace_config(config)
+
+
+def validate_workspace_config(config):
+    if not isinstance(config, dict):
+        raise ValueError("workspace.local.json debe contener un objeto JSON.")
+    for key, pattern in (
+        ("work_chats", CHAT_URL), ("claude_code", CLAUDE_URL), ("profiles", PROFILE_URL),
     ):
         urls = config.get(key, [])
-        if not isinstance(urls, list) or len(urls) > limit or any(
+        if not isinstance(urls, list) or any(
             not isinstance(url, str) or not re.fullmatch(pattern, url) for url in urls
         ):
             raise ValueError(f"Revisá {key} en workspace.local.json.")
