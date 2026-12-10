@@ -1,5 +1,6 @@
 """Restaura el espacio de trabajo de Maven Intelligence Nexus tras una activación autorizada."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 import argparse
 import ctypes as ct
 from ctypes import wintypes as win
@@ -231,21 +232,25 @@ def open_browser_window(url, area, *, profile=None, position_by_marker=False):
     print("La ventana se abrió. No se pudo confirmar su ubicación.")
 
 
-def latest_codex():
+def codex_thread(thread_id):
     db_path = Path.home() / ".codex" / "state_5.sqlite"
-    with sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True, timeout=2) as db:
-        row = db.execute("""SELECT id, coalesce(nullif(name,''),title) FROM threads
+    with closing(sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True, timeout=2)) as db:
+        query = """SELECT id, coalesce(nullif(name,''),title) FROM threads
             WHERE archived=0 AND (has_user_event=1 OR length(trim(first_user_message))>0)
             AND originator IN ('Codex Desktop','codex_work_desktop')
-            AND (thread_source IS NULL OR thread_source='user')
-            ORDER BY coalesce(recency_at_ms,updated_at_ms,updated_at*1000) DESC LIMIT 1""").fetchone()
+            AND (thread_source IS NULL OR thread_source='user')"""
+        if thread_id is None:
+            query += " ORDER BY coalesce(recency_at_ms,updated_at_ms,updated_at*1000) DESC LIMIT 1"
+            row = db.execute(query).fetchone()
+        else:
+            row = db.execute(query + " AND id=?", (str(UUID(thread_id)),)).fetchone()
     if not row or not row[1]:
-        raise RuntimeError("Falta un hilo reciente verificable en Codex.")
+        raise RuntimeError("Falta el hilo local verificable en Codex.")
     return UUID(row[0]), row[1]
 
 
-def restore_codex(area):
-    ident, title = latest_codex()
+def restore_codex(area, thread_id):
+    ident, title = codex_thread(thread_id)
     if not select_session(title, "Codex", probe=True):
         os.startfile(f"codex://threads/{ident}")
         select_session(title, "Codex")
@@ -521,7 +526,11 @@ def restore_workspace(live, browser_call=False):
         local_chats, web_chats = split_work_chats(config.get("work_chats", []))
         if local_chats:
             location = f"abajo izquierda ({secondary_name})" if codex_area else "sin mover su ventana"
-            workers.submit(run, f"Ultimo hilo de Codex: {location}", lambda: restore_codex(codex_area))
+            def local_codex_phase():
+                for url in local_chats:
+                    restore_codex(codex_area, url.rsplit("/", 1)[1])
+                return f"{len(local_chats)} hilos locales solicitados."
+            workers.submit(run, f"Hilos locales de Codex: {location}", local_codex_phase)
         if web_chats:
             run("Sesiones de trabajo en una ventana", lambda: subprocess.Popen([
                 str(chrome_path()), "--new-window", *web_chats]))

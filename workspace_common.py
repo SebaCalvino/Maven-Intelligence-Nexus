@@ -39,6 +39,12 @@ def validate_workspace_config(config):
             not isinstance(url, str) or not re.fullmatch(pattern, url) for url in urls
         ):
             raise ValueError(f"Revisá {key} en workspace.local.json.")
+    for url in config.get("work_chats", []):
+        if url.startswith("https://chatgpt.com/local/"):
+            try:
+                UUID(url.rsplit("/", 1)[1])
+            except ValueError as exc:
+                raise ValueError("El chat local de Codex requiere un ID de hilo UUID.") from exc
     playlist = config.get("spotify_playlist", "")
     if playlist and (not isinstance(playlist, str) or not re.fullmatch(SPOTIFY_URL, playlist)):
         raise ValueError("Usá el enlace de la playlist de Spotify sin parámetros.")

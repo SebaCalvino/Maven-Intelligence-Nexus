@@ -152,15 +152,19 @@ three chats and three profiles (replace these illustrative links with your own):
 Windows accepts a mix of local Codex threads and web chats in `work_chats`:
 
 ```json
-"work_chats": [
-  "https://chatgpt.com/local/00000000-0000-4000-8000-000000000001",
-  "https://chatgpt.com/c/example-web-chat"
-]
+{
+  "work_chats": [
+    "https://chatgpt.com/local/00000000-0000-4000-8000-000000000001",
+    "https://chatgpt.com/local/00000000-0000-4000-8000-000000000002",
+    "https://chatgpt.com/c/example-web-chat"
+  ]
+}
 ```
 
-Windows requests the most recent verifiable local Codex thread in the desktop
-app and opens the web links in Chrome. It does not restore every listed local
-thread yet. macOS requests each configured local thread separately.
+Windows requests each listed local Codex thread in order and opens the web links
+in Chrome. A local URL needs the UUID of a real, non-archived Codex Desktop
+thread; an unknown ID reports an error instead of opening a different chat.
+macOS also requests each configured local thread separately.
 
 The full workspace currently discovers locally available Claude Desktop and
 Claude Code sessions; the presence of a Claude link is not a promise that a
