@@ -1,6 +1,7 @@
 """macOS desktop actions for Maven, using fixed executables and validated destinations."""
 from dataclasses import dataclass
 from pathlib import Path
+import re
 import shlex
 import shutil
 import subprocess
@@ -51,8 +52,8 @@ def destination_argv(uri):
     return (OPEN, uri)
 
 
-def chrome_action(label, url):
-    return Action(label, (OPEN, "-a", CHROME, url))
+def browser_action(label, url, app):
+    return Action(label, (OPEN, "-a", app, url))
 
 
 def terminal_resume_argv(executable, session_id, cwd):
@@ -67,6 +68,9 @@ def workspace_plan(config):
     resume_terminal = config.get("macos_resume_terminal", False)
     if not isinstance(resume_terminal, bool):
         raise ValueError("macos_resume_terminal debe ser true o false.")
+    browser_app = config.get("macos_browser_app", CHROME)
+    if not isinstance(browser_app, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}", browser_app):
+        raise ValueError("macos_browser_app debe ser el nombre de una aplicación instalada.")
 
     actions = [Action("Claude Desktop", (OPEN, "-a", "Claude"))] if config.get("open_claude_desktop", True) else []
     if volume is not None:
@@ -80,15 +84,15 @@ def workspace_plan(config):
                 raise ValueError("El chat local de Codex requiere un ID de hilo UUID.") from exc
             actions.append(Action(f"Hilo local {index} de Codex", (OPEN, f"codex://threads/{thread}")))
         else:
-            actions.append(chrome_action(f"Chat de trabajo {index}", url))
+            actions.append(browser_action(f"Chat de trabajo {index}", url, browser_app))
     for url in config.get("claude_code", []):
-        actions.append(chrome_action("Sesión web de Claude Code", url))
+        actions.append(browser_action("Sesión web de Claude Code", url, browser_app))
     for url in config.get("profiles", []):
-        actions.append(chrome_action("Perfil de GitHub o X", url))
+        actions.append(browser_action("Perfil de GitHub o X", url, browser_app))
     if config.get("spotify_playlist"):
-        actions.append(chrome_action("Playlist de Spotify (reproducción manual)", config["spotify_playlist"]))
+        actions.append(browser_action("Playlist de Spotify (reproducción manual)", config["spotify_playlist"], browser_app))
     if config.get("open_dot", True) and config.get("dot_url", DOT_URL) != DOT_URL:
-        actions.append(chrome_action("Chat de tu Dot (iniciar llamada desde Chrome)", config["dot_url"]))
+        actions.append(browser_action("Chat de tu Dot (iniciar llamada desde el navegador)", config["dot_url"], browser_app))
     return actions, resume_terminal
 
 
