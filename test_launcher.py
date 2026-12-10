@@ -107,6 +107,9 @@ class LauncherTests(unittest.TestCase):
         for aliases in ("Orient ready", [""], [42], ["x"] * 33):
             with self.subTest(aliases=aliases), self.assertRaises(ValueError):
                 validate_profile({**profile, "phrase_aliases": aliases})
+        for aliases in (["ORION ready!"], ["Orient ready", "orient, ready"]):
+            with self.subTest(duplicates=aliases), self.assertRaisesRegex(ValueError, "distintas"):
+                validate_profile({**profile, "phrase_aliases": aliases})
 
     def setUp(self):
         self.profile = json.loads((ROOT / "profile.example.json").read_text(encoding="utf-8-sig"))

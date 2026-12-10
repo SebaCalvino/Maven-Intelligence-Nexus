@@ -524,6 +524,9 @@ def validate_profile(profile):
         for alias in aliases
     ):
         raise ValueError("phrase_aliases debe ser una lista de hasta 32 frases válidas.")
+    normalized_phrases = [normalize(value) for value in [*phrases, *aliases]]
+    if len(normalized_phrases) != len(set(normalized_phrases)):
+        raise ValueError("Las frases y variantes deben ser distintas tras normalizarse.")
     if not isinstance(destinations, list) or any(not isinstance(item, str) for item in destinations):
         raise ValueError("Destinations debe ser una lista de enlaces o nombres válidos.")
     hotword = profile.get("hotword")
