@@ -6,7 +6,7 @@ import sys
 import unittest
 from unittest.mock import patch
 import launcher
-from launcher import Gate, Pulse, ROOT, targets
+from launcher import Gate, Pulse, ROOT, targets, validate_profile
 
 
 class LauncherTests(unittest.TestCase):
@@ -21,6 +21,15 @@ class LauncherTests(unittest.TestCase):
         self.assertIn("Workspace válido:", output.getvalue())
         dispatch.assert_not_called()
         restore.assert_not_called()
+
+    def test_profile_rejects_wrong_json_types(self):
+        for changes in ({"min_gap": True}, {"threshold": True},
+                        {"phrases": "Maven, volví"}, {"destinations": "claude"},
+                        {"phrases": []}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate_profile({**self.profile, **changes})
+        with self.assertRaises(ValueError):
+            validate_profile([])
 
     def setUp(self):
         self.profile = json.loads((ROOT / "profile.example.json").read_text(encoding="utf-8-sig"))
