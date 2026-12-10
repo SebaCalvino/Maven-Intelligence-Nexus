@@ -1,10 +1,15 @@
 """Validation of user-configured workspace destinations."""
 import unittest
 
-from workspace_common import validate_workspace_config
+from workspace_common import split_work_chats, validate_workspace_config
 
 
 class WorkspaceConfigTests(unittest.TestCase):
+    def test_mixed_chats_keep_local_threads_out_of_browser(self):
+        local = "https://chatgpt.com/local/00000000-0000-4000-8000-000000000001"
+        web = "https://chatgpt.com/c/example"
+        self.assertEqual(split_work_chats([web, local]), ([local], [web]))
+
     def test_accepts_more_than_old_fixed_limits(self):
         config = {
             "work_chats": [f"https://chatgpt.com/c/chat-{i}" for i in range(6)],
