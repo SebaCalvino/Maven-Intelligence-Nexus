@@ -99,18 +99,21 @@ def split_work_chats(chats):
     return local, web
 
 
-def recent_claude_sessions(projects, limit=3, *, entrypoint=None, exclude=()):
+def recent_claude_sessions(projects, limit=3, *, entrypoint=None, exclude=(), include=()):
     sessions = []
     candidates = sorted(
         projects.glob("*/*.jsonl"), key=lambda path: path.stat().st_mtime, reverse=True
     )
     seen = set(exclude)
+    selected = set(include)
     for candidate in candidates:
         try:
             session_id = str(UUID(candidate.stem))
         except ValueError:
             continue
         if session_id in seen:
+            continue
+        if selected and session_id not in selected:
             continue
         try:
             with candidate.open(encoding="utf-8") as entries:

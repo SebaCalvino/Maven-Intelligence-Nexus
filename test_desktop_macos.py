@@ -42,6 +42,8 @@ class MacDesktopTests(unittest.TestCase):
             {"macos_terminal_session_limit": 0},
             {"macos_terminal_session_limit": 11},
             {"macos_terminal_session_limit": True},
+            {"macos_cli_sessions": ["not-a-uuid"]},
+            {"macos_cli_sessions": ["00000000-0000-4000-8000-000000000001"] * 2},
         ):
             with self.subTest(config=config), self.assertRaises(ValueError):
                 desktop_macos.workspace_plan(config)
@@ -55,7 +57,24 @@ class MacDesktopTests(unittest.TestCase):
               patch.object(desktop_macos, "recent_claude_sessions", return_value=[]) as recent,
               redirect_stdout(StringIO())):
             desktop_macos.restore_workspace(True)
-        self.assertEqual(recent.call_args.kwargs, {"limit": 5, "entrypoint": "cli"})
+        self.assertEqual(recent.call_args.kwargs, {"limit": 5, "entrypoint": "cli", "include": []})
+
+    def test_selected_cli_sessions_keep_configured_order(self):
+        ids = ["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"]
+        config = {"open_claude_desktop": False, "open_dot": False,
+                  "macos_resume_terminal": True, "macos_cli_sessions": ids}
+        sessions = [(ids[1], Path.cwd()), (ids[0], Path.cwd())]
+        with (patch.object(desktop_macos, "workspace_settings", return_value=config),
+              patch.object(desktop_macos, "require_unlocked"),
+              patch.object(desktop_macos.shutil, "which", return_value="/usr/bin/claude"),
+              patch.object(desktop_macos, "recent_claude_sessions", return_value=sessions) as recent,
+              patch.object(desktop_macos, "run_action") as opened,
+              redirect_stdout(StringIO())):
+            desktop_macos.restore_workspace(True)
+        self.assertEqual(recent.call_args.kwargs, {"limit": 2, "entrypoint": "cli", "include": ids})
+        self.assertEqual(len(opened.call_args_list), 2)
+        for index, ident in enumerate(ids):
+            self.assertIn(ident, opened.call_args_list[index].args[0].argv[-1])
 
     def test_browser_app_can_be_selected_for_web_destinations(self):
         actions, _ = desktop_macos.workspace_plan({
