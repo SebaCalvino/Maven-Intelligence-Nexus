@@ -509,7 +509,8 @@ def restore_workspace(live, browser_call=False):
                 secondary or primary, "spotify.exe", send_to_back=True))
         if config.get("open_claude_desktop", True):
             workers.submit(run, "Claude Desktop", desktop_phase)
-        workers.submit(run, "Claude Code terminal", terminal_phase)
+        if config.get("open_claude_terminal", True):
+            workers.submit(run, "Claude Code terminal", terminal_phase)
         local_chats, web_chats = split_work_chats(config.get("work_chats", []))
         if local_chats:
             location = f"abajo izquierda ({secondary_name})" if codex_area else "sin mover su ventana"
