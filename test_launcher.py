@@ -4,7 +4,7 @@ from io import StringIO
 import json
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import launcher
 from launcher import Gate, Pulse, ROOT, targets, validate_profile
 
@@ -30,6 +30,24 @@ class LauncherTests(unittest.TestCase):
                 validate_profile({**self.profile, **changes})
         with self.assertRaises(ValueError):
             validate_profile([])
+
+    def test_custom_hotword_guides_voice_recognition(self):
+        import numpy as np
+        from types import SimpleNamespace
+        from launcher import confirm_voice
+
+        profile = {**self.profile, "phrases": ["Orion, estoy listo"], "hotword": "Orion"}
+        gate = Gate(profile)
+        gate.clap(0)
+        gate.clap(.3)
+        model = SimpleNamespace(transcribe=Mock(return_value=([SimpleNamespace(text="Orion, estoy listo")], None)))
+        with redirect_stdout(StringIO()):
+            self.assertTrue(confirm_voice(model, np.array([0.1, -0.1]), gate, 1, False))
+        self.assertEqual(model.transcribe.call_args.kwargs["hotwords"], "Orion")
+        self.assertEqual(gate.hotword, "Orion")
+        self.assertIsNone(Gate({**profile, "hotword": None}).hotword)
+        with self.assertRaises(ValueError):
+            validate_profile({**profile, "hotword": 123})
 
     def setUp(self):
         self.profile = json.loads((ROOT / "profile.example.json").read_text(encoding="utf-8-sig"))
