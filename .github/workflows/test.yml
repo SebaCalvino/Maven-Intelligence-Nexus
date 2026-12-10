@@ -29,4 +29,7 @@ jobs:
           python -c "from Quartz import CGSessionCopyCurrentDictionary"
           python launcher.py demo --workspace
       - if: runner.os == 'Windows'
-        run: powershell -NoProfile -File ./maven-on-unlock.ps1 -Demo
+        run: |
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./maven-on-unlock.ps1 -Demo
