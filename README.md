@@ -93,7 +93,10 @@ set `"open_claude_terminal": false` to skip Claude Code in Terminal. On macOS,
 `"macos_resume_terminal": true` opts into resuming CLI sessions. Use links
 without query parameters. If you use a Dot, set `"open_dot": true` and replace
 `dot_url` with its exact chat URL; otherwise the example keeps it disabled.
-`--browser-call` requires `open_dot` to be enabled. For example, a workspace can contain
+`--browser-call` requires `open_dot` to be enabled. On Windows,
+`"windows_output_volume": null` keeps the current system volume; set an integer
+from 0 to 100 to request a specific level. An omitted key keeps the previous
+50% default. For example, a workspace can contain
 three chats and three profiles (replace these illustrative links with your own):
 
 ```json
