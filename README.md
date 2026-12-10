@@ -108,6 +108,19 @@ three chats and three profiles (replace these illustrative links with your own):
 }
 ```
 
+Windows accepts a mix of local Codex threads and web chats in `work_chats`:
+
+```json
+"work_chats": [
+  "https://chatgpt.com/local/00000000-0000-4000-8000-000000000001",
+  "https://chatgpt.com/c/example-web-chat"
+]
+```
+
+Windows requests the most recent verifiable local Codex thread in the desktop
+app and opens the web links in Chrome. It does not restore every listed local
+thread yet. macOS requests each configured local thread separately.
+
 The full workspace currently discovers locally available Claude Desktop and
 Claude Code sessions; the presence of a Claude link is not a promise that a
 web session can be restored. Keep any app sign-in or folder trust prompt manual.
