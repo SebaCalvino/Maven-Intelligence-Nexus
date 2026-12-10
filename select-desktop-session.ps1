@@ -24,7 +24,8 @@ while ([DateTime]::UtcNow -lt $until) {
         }
     }
     if ($env:MAVEN_SESSION_PROBE -eq "1") { exit 1 }
-    if (!$invoked -and $buttons.Count -eq 1) {
+    # When the app was opened by thread ID, verify without selecting a same-title sidebar item.
+    if ($env:MAVEN_SESSION_PROBE -ne "2" -and !$invoked -and $buttons.Count -eq 1) {
         $pattern = $null
         if ($buttons[0].TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) {
             $pattern.Invoke()
