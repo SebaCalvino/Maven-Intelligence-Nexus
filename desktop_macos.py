@@ -87,7 +87,7 @@ def workspace_plan(config):
         actions.append(chrome_action("Perfil de GitHub o X", url))
     if config.get("spotify_playlist"):
         actions.append(chrome_action("Playlist de Spotify (reproducción manual)", config["spotify_playlist"]))
-    if config.get("dot_url", DOT_URL) != DOT_URL:
+    if config.get("open_dot", True) and config.get("dot_url", DOT_URL) != DOT_URL:
         actions.append(chrome_action("Chat de tu Dot (iniciar llamada desde Chrome)", config["dot_url"]))
     return actions, resume_terminal
 

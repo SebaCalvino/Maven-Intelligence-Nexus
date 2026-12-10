@@ -26,6 +26,8 @@ def validate_workspace_config(config):
         raise ValueError("open_claude_desktop debe ser true o false.")
     if not isinstance(config.get("open_claude_terminal", True), bool):
         raise ValueError("open_claude_terminal debe ser true o false.")
+    if not isinstance(config.get("open_dot", True), bool):
+        raise ValueError("open_dot debe ser true o false.")
     for key, pattern in (
         ("work_chats", CHAT_URL), ("claude_code", CLAUDE_URL), ("profiles", PROFILE_URL),
     ):
