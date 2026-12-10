@@ -56,6 +56,7 @@ profile values:
 ```json
 {
   "phrases": ["Orion, ready"],
+  "phrase_aliases": ["Orient ready"],
   "hotword": "Orion",
   "language": "en"
 }
@@ -63,6 +64,12 @@ profile values:
 
 Set `"language": null` to let Whisper detect the language. Omitting the key
 keeps Spanish recognition. The phrase must still match the recognized text.
+`phrase_aliases` adds up to 32 alternative transcriptions. Aliases are
+accepted under the same activation conditions as the primary phrases. Use
+`python launcher.py listen --debug-voice` without `--launch` to check a
+transcription without opening apps.
+Variants that normalize to the same text as another variant or primary phrase
+are rejected.
 
 Use `python launcher.py devices` to list microphone inputs. `--device` accepts
 either an index or a unique device name; for example,

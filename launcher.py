@@ -37,7 +37,8 @@ class Gate:
         self.minimum, self.maximum, self.window, self.cooldown = [
             profile[k] for k in ("min_gap", "max_gap", "window", "cooldown")
         ]
-        self.phrases = {normalize(s) for s in profile["phrases"]}
+        self.phrases = {normalize(s) for s in [*profile["phrases"],
+                                               *profile.get("phrase_aliases", [])]}
         default_hotword = "Maven" if any("maven" in s.split() for s in self.phrases) else None
         configured_hotword = profile.get("hotword", default_hotword)
         self.hotword = configured_hotword.strip() or None if isinstance(configured_hotword, str) else None
@@ -517,6 +518,15 @@ def validate_profile(profile):
         isinstance(phrase, str) and normalize(phrase) for phrase in phrases
     ):
         raise ValueError("Configurá una lista con al menos una frase válida.")
+    aliases = profile.get("phrase_aliases", [])
+    if not isinstance(aliases, list) or len(aliases) > 32 or any(
+        not isinstance(alias, str) or not normalize(alias) or len(alias) > 120
+        for alias in aliases
+    ):
+        raise ValueError("phrase_aliases debe ser una lista de hasta 32 frases válidas.")
+    normalized_phrases = [normalize(value) for value in [*phrases, *aliases]]
+    if len(normalized_phrases) != len(set(normalized_phrases)):
+        raise ValueError("Las frases y variantes deben ser distintas tras normalizarse.")
     if not isinstance(destinations, list) or any(not isinstance(item, str) for item in destinations):
         raise ValueError("Destinations debe ser una lista de enlaces o nombres válidos.")
     hotword = profile.get("hotword")
@@ -578,7 +588,8 @@ def main():
 
         config = workspace_settings()
         local, web = split_work_chats(config.get("work_chats", []))
-        print(f"Perfil válido: {len(items)} destinos; {len(profile['phrases'])} frases.")
+        print(f"Perfil válido: {len(items)} destinos; {len(profile['phrases'])} frases; "
+              f"{len(profile.get('phrase_aliases', []))} variantes.")
         model_path = model_location(profile)
         print(f"Modelo local: {'disponible' if model_path.is_dir() else 'no encontrado'} ({model_path}).")
         print(f"Workspace válido: {len(local)} chats locales, {len(web)} chats web, "
