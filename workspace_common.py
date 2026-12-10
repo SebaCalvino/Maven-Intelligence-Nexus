@@ -41,6 +41,13 @@ def validate_workspace_config(config):
     return config
 
 
+def split_work_chats(chats):
+    """Separate installed-app threads from links that belong in a browser."""
+    local = [url for url in chats if url.startswith("https://chatgpt.com/local/")]
+    web = [url for url in chats if not url.startswith("https://chatgpt.com/local/")]
+    return local, web
+
+
 def recent_claude_sessions(projects, limit=3, *, entrypoint=None, exclude=()):
     sessions = []
     candidates = sorted(

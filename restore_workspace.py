@@ -18,7 +18,7 @@ import time
 from uuid import UUID
 
 from workspace_common import (
-    DOT_URL, ROOT, SPOTIFY_URL, recent_claude_sessions, workspace_settings,
+    DOT_URL, ROOT, SPOTIFY_URL, recent_claude_sessions, split_work_chats, workspace_settings,
 )
 
 def browser_action_url(url, action, key):
@@ -510,13 +510,13 @@ def restore_workspace(live, browser_call=False):
         if config.get("open_claude_desktop", True):
             workers.submit(run, "Claude Desktop", desktop_phase)
         workers.submit(run, "Claude Code terminal", terminal_phase)
-        chats = config.get("work_chats", [])
-        if chats and all(url.startswith("https://chatgpt.com/local/") for url in chats):
+        local_chats, web_chats = split_work_chats(config.get("work_chats", []))
+        if local_chats:
             location = f"abajo izquierda ({secondary_name})" if codex_area else "sin mover su ventana"
             workers.submit(run, f"Ultimo hilo de Codex: {location}", lambda: restore_codex(codex_area))
-        elif chats:
+        if web_chats:
             run("Sesiones de trabajo en una ventana", lambda: subprocess.Popen([
-                str(chrome_path()), "--new-window", *chats]))
+                str(chrome_path()), "--new-window", *web_chats]))
         profiles = config.get("profiles", [])
         if profiles:
             run("GitHub y X juntos a la derecha", lambda: open_chrome_profiles(profiles, profiles_area))
