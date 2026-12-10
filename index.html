@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simulación interactiva de Maven Intelligence Nexus en dos monitores.">
+  <title>Maven Intelligence Nexus · Demo</title>
+  <link rel="stylesheet" href="demo.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <main id="demo">
+    <header class="intro">
+      <div>
+        <p class="eyebrow">Demo interactiva</p>
+        <h1>Maven Intelligence Nexus</h1>
+        <p class="intro-copy">Dos aplausos y una frase para volver a tu espacio de trabajo.</p>
+      </div>
+      <div class="controls">
+        <button id="start" type="button">Ver arranque</button>
+        <button id="desktop" type="button">Ver escritorio</button>
+        <button id="fullscreen" type="button" hidden>Pantalla completa</button>
+      </div>
+    </header>
+
+    <section class="status" aria-label="Progreso del arranque">
+      <ol id="steps">
+        <li>Desbloqueo</li>
+        <li>Dos aplausos</li>
+        <li>Frase</li>
+        <li>Escritorio</li>
+      </ol>
+      <p id="message" role="status" aria-live="polite">Escritorio de muestra</p>
+    </section>
+
+    <div class="monitors">
+      <section class="monitor" aria-labelledby="principal">
+        <h2 id="principal">Pantalla principal</h2>
+        <div class="screen main-screen">
+          <div class="mock-window claude">
+            <h3>Claude Desktop</h3>
+            <div class="window-body">
+              <p class="app-kicker">Claude Code</p>
+              <p class="window-title">Proyecto Atlas</p>
+              <ul>
+                <li>Revisar documentación</li>
+                <li>Mejorar pruebas</li>
+                <li>Planificar la entrega</li>
+              </ul>
+            </div>
+          </div>
+          <div class="mock-window terminal">
+            <h3>Terminal · Claude Code</h3>
+            <div class="window-body">
+              <p class="terminal-prompt">$ claude --continue</p>
+              <p>Proyecto Atlas</p>
+              <p class="success">Sesión restaurada</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="monitor" aria-labelledby="secundaria">
+        <h2 id="secundaria">Pantalla secundaria</h2>
+        <div class="screen second-screen">
+          <div class="mock-window spotify">
+            <h3>Spotify · En segundo plano</h3>
+            <div><span class="playing"></span> Playlist de ejemplo</div>
+          </div>
+          <div class="mock-window call">
+            <h3>Llamada · Maven</h3>
+            <div class="window-body">
+              <div class="voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+              <p>Llamada iniciada</p>
+            </div>
+          </div>
+          <div class="mock-window codex">
+            <h3>Codex</h3>
+            <div class="window-body">Pruebas del lanzador</div>
+          </div>
+          <div class="mock-window chrome">
+            <h3>Chrome</h3>
+            <div class="window-body">
+              <p class="app-kicker">Perfiles de ejemplo</p>
+              <p>GitHub</p>
+              <p>X</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer>Simulación local en el navegador. No usa el micrófono, abre apps ni inicia llamadas reales.</footer>
+  </main>
+</body>
+</html>
