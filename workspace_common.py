@@ -55,14 +55,15 @@ def validate_workspace_config(config):
         raise ValueError("open_dot debe ser true o false.")
     if config.get("windows_web_browser", "chrome") not in ("chrome", "edge"):
         raise ValueError("windows_web_browser debe ser chrome o edge.")
-    selected_cli = config.get("windows_claude_cli_session")
-    if selected_cli is not None:
-        if not isinstance(selected_cli, str):
-            raise ValueError("windows_claude_cli_session debe ser un ID UUID o null.")
-        try:
-            UUID(selected_cli)
-        except ValueError as exc:
-            raise ValueError("windows_claude_cli_session debe ser un ID UUID o null.") from exc
+    for key in ("windows_claude_cli_session", "windows_claude_desktop_session"):
+        selected = config.get(key)
+        if selected is not None:
+            if not isinstance(selected, str):
+                raise ValueError(f"{key} debe ser un ID UUID o null.")
+            try:
+                UUID(selected)
+            except ValueError as exc:
+                raise ValueError(f"{key} debe ser un ID UUID o null.") from exc
     volume = config.get("windows_output_volume", 50)
     if volume is not None and (type(volume) is not int or not 0 <= volume <= 100):
         raise ValueError("windows_output_volume debe ser null o un entero de 0 a 100.")

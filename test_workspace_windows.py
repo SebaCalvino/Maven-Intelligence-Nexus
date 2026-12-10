@@ -14,6 +14,22 @@ import restore_workspace as windows
 
 
 class WindowsWorkspaceTests(unittest.TestCase):
+    def test_windows_desktop_phase_uses_selected_claude_session(self):
+        ident = "00000000-0000-4000-8000-000000000001"
+        config = {"windows_claude_desktop_session": ident,
+                  "open_claude_terminal": False, "open_dot": False,
+                  "windows_output_volume": None}
+        with (patch.object(windows, "workspace_settings", return_value=config),
+              patch.object(windows, "monitor_areas", return_value={"primary": (0, 0, 1000, 800)}),
+              patch.object(windows, "app_windows", return_value={123}),
+              patch.object(windows, "latest_claude", return_value=(ident, Path.cwd(), "Chosen")) as chosen,
+              patch.object(windows, "select_session") as selected,
+              patch.object(windows, "arrange_claude_desktop"),
+              redirect_stdout(StringIO())):
+            windows.restore_workspace(True)
+        self.assertEqual(chosen.call_args.args[1:], ("claude-desktop", ident))
+        selected.assert_called_once_with("Chosen", "Claude")
+
     def test_windows_terminal_phase_uses_selected_session(self):
         ident = "00000000-0000-4000-8000-000000000001"
         config = {"windows_claude_cli_session": ident, "open_claude_desktop": False,

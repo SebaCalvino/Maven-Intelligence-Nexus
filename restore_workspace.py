@@ -512,7 +512,8 @@ def restore_workspace(live, browser_call=False):
     def desktop_phase():
         if not app_windows("claude.exe", classes={"Chrome_WidgetWin_1"}):
             subprocess.Popen(["explorer.exe", r"shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude"])
-        ident, _, title = latest_claude(projects, "claude-desktop")
+        ident, _, title = latest_claude(projects, "claude-desktop",
+                                        config.get("windows_claude_desktop_session"))
         if not title:
             raise RuntimeError("Falta un titulo verificable de Claude Desktop.")
         select_session(title, "Claude")
