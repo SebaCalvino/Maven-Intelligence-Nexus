@@ -23,6 +23,13 @@ entry. `threshold` must be an integer from 1 to 32767. `min_gap`, `max_gap`,
 `max_gap`. Run `launcher.py doctor` after editing to catch incorrect values
 before activating the microphone.
 
+`destinations` accepts `"claude"` for Claude Desktop and ordinary HTTPS URLs,
+including paths and query parameters. For example,
+`"https://github.com/example/repo?tab=readme"` opens that page after voice
+confirmation. HTTP links and URLs containing embedded credentials are rejected.
+The example profile includes GitHub Docs so the custom URL behavior is visible
+in `demo`; replace it with a destination you trust before launching for real.
+
 For a custom name, set a matching phrase and recognition hint in the profile:
 
 ```json
