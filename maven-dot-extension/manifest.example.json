@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Maven Intelligence Nexus",
+  "version": "0.1.0",
+  "description": "Opt-in local bridge for an explicitly configured ChatGPT call.",
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/dots/REPLACE_WITH_YOUR_DOT_ID"],
+      "js": ["settings.js", "call.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

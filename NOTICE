@@ -1,0 +1,4 @@
+Maven Intelligence Nexus is an independent Windows launcher developed alongside
+the OpenJarvis project (https://github.com/open-jarvis/OpenJarvis).
+OpenJarvis is distributed under the Apache License, Version 2.0.
+This distribution contains the standalone launcher, not the OpenJarvis source tree.

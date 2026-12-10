@@ -1,0 +1,20 @@
+{
+  "name": "Maven Intelligence Nexus",
+  "min_gap": 0.18,
+  "max_gap": 0.8,
+  "window": 5,
+  "cooldown": 15,
+  "threshold": 6500,
+  "phrases": [
+    "Maven, volví",
+    "Maven, enciéndete",
+    "Maven, estoy de vuelta"
+  ],
+  "model": "whisper-tiny",
+  "destinations": [
+    "claude",
+    "",
+    "",
+    ""
+  ]
+}

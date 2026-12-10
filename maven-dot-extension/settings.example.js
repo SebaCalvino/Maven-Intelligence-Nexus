@@ -1,0 +1,1 @@
+globalThis.mavenDeskDot = { url: "", key: "" };
