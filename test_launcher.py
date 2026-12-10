@@ -95,6 +95,19 @@ class LauncherTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 validate_profile({**self.profile, "language": invalid})
 
+    def test_configured_alias_matches_only_after_activation_claps(self):
+        profile = {**self.profile, "phrases": ["Orion, ready"],
+                   "phrase_aliases": ["Orient ready"]}
+        validate_profile(profile)
+        gate = Gate(profile)
+        self.assertFalse(gate.phrase("Orient ready", 0))
+        gate.clap(0)
+        gate.clap(.3)
+        self.assertTrue(gate.phrase("Orient ready", 1))
+        for aliases in ("Orient ready", [""], [42], ["x"] * 33):
+            with self.subTest(aliases=aliases), self.assertRaises(ValueError):
+                validate_profile({**profile, "phrase_aliases": aliases})
+
     def setUp(self):
         self.profile = json.loads((ROOT / "profile.example.json").read_text(encoding="utf-8-sig"))
         self.g = Gate(self.profile)
