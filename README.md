@@ -127,8 +127,12 @@ The demo does not open apps. Edit the two private JSON copies, not the tracked
 examples. Profile settings cover the accepted phrases, clap timing, thresholds
 and simple destinations. Workspace settings accept any number of work chats,
 Claude Code links and GitHub/X profile URLs, plus an optional Dot chat URL and
-Spotify playlist URL. Every URL is checked against its supported service before
-launch. Set `"open_claude_desktop": false` if Claude Desktop is not installed;
+Spotify playlist URL. Add general HTTPS pages to `web_links`, such as
+`"https://docs.python.org/3/"`. `web_links` opens with the restored workspace;
+the activation profile's `destinations` opens after voice confirmation without
+`--workspace`. Service-specific URLs are validated against their service and
+general links must use HTTPS before launch. Set `"open_claude_desktop": false`
+if Claude Desktop is not installed;
 `true` opens it, and omitting the key keeps the previous behavior. On Windows,
 set `"open_claude_terminal": false` to skip Claude Code in Terminal. On macOS,
 `"macos_resume_terminal": true` opts into resuming CLI sessions. Select an

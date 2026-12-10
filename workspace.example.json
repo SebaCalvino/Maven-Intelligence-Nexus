@@ -7,6 +7,7 @@
   "macos_browser_app": "Google Chrome",
   "windows_output_volume": null,
   "profiles": [],
+  "web_links": ["https://docs.python.org/3/"],
   "dot_url": "https://chatgpt.com/dots",
   "spotify_playlist": "",
   "browser_call_key": ""
