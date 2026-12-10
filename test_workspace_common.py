@@ -30,7 +30,8 @@ class WorkspaceConfigTests(unittest.TestCase):
                        {"windows_output_volume": True}, {"windows_output_volume": 101},
                        {"windows_primary_display": ""},
                        {"windows_secondary_display": 42},
-                       {"windows_primary_display": "DISPLAY1", "windows_secondary_display": "DISPLAY1"}):
+                       {"windows_primary_display": "DISPLAY1", "windows_secondary_display": "DISPLAY1"},
+                       {"windows_web_browser": "firefox"}):
             with self.subTest(config=config), self.assertRaises(ValueError):
                 validate_workspace_config(config)
 

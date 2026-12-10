@@ -45,6 +45,8 @@ def validate_workspace_config(config):
         raise ValueError("open_claude_terminal debe ser true o false.")
     if not isinstance(config.get("open_dot", True), bool):
         raise ValueError("open_dot debe ser true o false.")
+    if config.get("windows_web_browser", "chrome") not in ("chrome", "edge"):
+        raise ValueError("windows_web_browser debe ser chrome o edge.")
     volume = config.get("windows_output_volume", 50)
     if volume is not None and (type(volume) is not int or not 0 <= volume <= 100):
         raise ValueError("windows_output_volume debe ser null o un entero de 0 a 100.")
