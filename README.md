@@ -276,6 +276,10 @@ Windows resumes the most recent verifiable Claude Code CLI session by default.
 To choose one, set `"windows_claude_cli_session"` to its UUID from a `.jsonl`
 filename under `~/.claude/projects/*/`. Set it to `null` to use the recent
 session again. An unknown ID reports an error instead of resuming another chat.
+`"windows_claude_desktop_session"` similarly selects a specific Claude Desktop
+conversation by its local `.jsonl` UUID. Leave it as `null` for the most recent
+verifiable Desktop conversation. A missing ID reports an error instead of
+opening another conversation.
 Run `python restore_workspace.py` to see the detected display names. To pick
 which two are used, set `"windows_primary_display": "DISPLAY2"` and
 `"windows_secondary_display": "DISPLAY1"` in `workspace.local.json`, using
