@@ -29,6 +29,9 @@ python launcher.py demo
 python launcher.py demo --workspace
 ```
 
+Run `python launcher.py doctor` before using the microphone. It checks the
+profile and workspace files without opening apps or recording audio.
+
 The demos only print their plan. Edit `profile.local.json` for the activation
 phrases and simple destinations. Edit `workspace.local.json` for the workspace
 you want to open with `--workspace`. These local files are ignored by Git.
@@ -85,6 +88,11 @@ Copy-Item workspace.example.json workspace.local.json
 .\.venv\Scripts\python.exe launcher.py demo
 .\.venv\Scripts\python.exe -m unittest discover -v
 ```
+
+Run `.\.venv\Scripts\python.exe launcher.py doctor` to validate both local
+configuration files and see the Chrome executable Maven found. The command
+does not open apps or use the microphone. It also helps diagnose a per-user
+Chrome installation before starting the workspace.
 
 The demo does not open apps. Edit the two private JSON copies, not the tracked
 examples. Profile settings cover the accepted phrases, clap timing, thresholds
