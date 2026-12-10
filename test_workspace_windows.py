@@ -65,6 +65,15 @@ class WindowsWorkspaceTests(unittest.TestCase):
                 else:
                     self.assertNotIn("Volumen general de Windows", output.getvalue())
 
+    def test_general_web_links_appear_in_windows_dry_run(self):
+        output = StringIO()
+        with (patch.object(windows, "workspace_settings", return_value={
+                "web_links": ["https://docs.python.org/3/"], "open_dot": False}),
+              patch.object(windows, "monitor_areas", return_value={"primary": (0, 0, 1000, 800)}),
+              redirect_stdout(output)):
+            windows.restore_workspace(False)
+        self.assertIn("Enlaces web del espacio de trabajo", output.getvalue())
+
     def test_can_skip_dot_without_disabling_other_phases(self):
         output = StringIO()
         with (patch.object(windows, "workspace_settings", return_value={"open_dot": False}),

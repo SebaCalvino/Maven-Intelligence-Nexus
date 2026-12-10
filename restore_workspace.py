@@ -537,6 +537,10 @@ def restore_workspace(live, browser_call=False):
         profiles = config.get("profiles", [])
         if profiles:
             run("GitHub y X juntos a la derecha", lambda: open_chrome_profiles(profiles, profiles_area))
+        web_links = config.get("web_links", [])
+        if web_links:
+            run("Enlaces web del espacio de trabajo", lambda: subprocess.Popen([
+                str(chrome_path()), "--new-window", *web_links]))
         if config.get("open_dot", True):
             dot_url = config.get("dot_url", DOT_URL)
             if browser_call:

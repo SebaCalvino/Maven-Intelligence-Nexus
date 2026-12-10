@@ -9,7 +9,7 @@ import re
 import sys
 import time
 import unicodedata
-from urllib.parse import urlsplit
+from workspace_common import https_destination_host
 
 ROOT = Path(__file__).resolve().parent
 WHISPER_RATE = 16000
@@ -110,16 +110,7 @@ def targets(profile):
         elif re.fullmatch(r"https://open\.spotify\.com/(track|playlist)/[A-Za-z0-9]+", dest):
             result.append(("Spotify", dest))
         else:
-            if len(dest) > 2048 or any(ord(char) < 33 or char == "\\" for char in dest):
-                raise ValueError("Destino inválido en el perfil")
-            try:
-                url = urlsplit(dest)
-                port = url.port
-            except ValueError as exc:
-                raise ValueError("Destino inválido en el perfil") from exc
-            if url.scheme != "https" or not url.hostname or "@" in url.netloc or port == 0:
-                raise ValueError("Destino inválido en el perfil")
-            result.append((url.hostname, dest))
+            result.append((https_destination_host(dest), dest))
     return result
 
 

@@ -89,6 +89,8 @@ def workspace_plan(config):
         actions.append(browser_action("Sesión web de Claude Code", url, browser_app))
     for url in config.get("profiles", []):
         actions.append(browser_action("Perfil de GitHub o X", url, browser_app))
+    for url in config.get("web_links", []):
+        actions.append(browser_action("Enlace web del espacio de trabajo", url, browser_app))
     if config.get("spotify_playlist"):
         actions.append(browser_action("Playlist de Spotify (reproducción manual)", config["spotify_playlist"], browser_app))
     if config.get("open_dot", True) and config.get("dot_url", DOT_URL) != DOT_URL:
