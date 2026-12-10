@@ -123,8 +123,18 @@ class LauncherTests(unittest.TestCase):
                 self.assertEqual(sum(hits), int(expected))
 
     def test_target_validation(self):
-        with self.assertRaises(ValueError):
-            targets({"destinations": ["file:///anything"]})
+        for destination in ("file:///anything", "javascript:alert(1)",
+                            "http://example.com", "https://user:pass@example.com/",
+                            "https://example.com\\@evil.com/", "https://example.com/\nnext"):
+            with self.subTest(destination=destination), self.assertRaises(ValueError):
+                targets({"destinations": [destination]})
+
+    def test_custom_https_destinations_keep_their_urls(self):
+        items = targets({"destinations": ["claude", "https://github.com/example/repo?tab=readme",
+                                          "https://example.org/docs#setup"]})
+        self.assertEqual(items, [("Claude Desktop", "claude://"),
+                                 ("github.com", "https://github.com/example/repo?tab=readme"),
+                                 ("example.org", "https://example.org/docs#setup")])
 
 
 class DiagnosticTests(unittest.TestCase):
