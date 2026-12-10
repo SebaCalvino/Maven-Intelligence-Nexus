@@ -88,7 +88,9 @@ and simple destinations. Workspace settings accept any number of work chats,
 Claude Code links and GitHub/X profile URLs, plus an optional Dot chat URL and
 Spotify playlist URL. Every URL is checked against its supported service before
 launch. Set `"open_claude_desktop": false` if Claude Desktop is not installed;
-`true` opens it, and omitting the key keeps the previous behavior. Use links
+`true` opens it, and omitting the key keeps the previous behavior. On Windows,
+set `"open_claude_terminal": false` to skip Claude Code in Terminal. On macOS,
+`"macos_resume_terminal": true` opts into resuming CLI sessions. Use links
 without query parameters. For example, a workspace can contain
 three chats and three profiles (replace these illustrative links with your own):
 
