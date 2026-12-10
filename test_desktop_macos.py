@@ -39,9 +39,23 @@ class MacDesktopTests(unittest.TestCase):
             {"work_chats": ["https://chatgpt.com/local/new"]},
             {"macos_browser_app": ""},
             {"macos_browser_app": "Firefox\nopen -a Evil"},
+            {"macos_terminal_session_limit": 0},
+            {"macos_terminal_session_limit": 11},
+            {"macos_terminal_session_limit": True},
         ):
             with self.subTest(config=config), self.assertRaises(ValueError):
                 desktop_macos.workspace_plan(config)
+
+    def test_terminal_session_limit_is_used_for_discovery(self):
+        config = {"open_claude_desktop": False, "open_dot": False,
+                  "macos_resume_terminal": True, "macos_terminal_session_limit": 5}
+        with (patch.object(desktop_macos, "workspace_settings", return_value=config),
+              patch.object(desktop_macos, "require_unlocked"),
+              patch.object(desktop_macos.shutil, "which", return_value="/usr/bin/claude"),
+              patch.object(desktop_macos, "recent_claude_sessions", return_value=[]) as recent,
+              redirect_stdout(StringIO())):
+            desktop_macos.restore_workspace(True)
+        self.assertEqual(recent.call_args.kwargs, {"limit": 5, "entrypoint": "cli"})
 
     def test_browser_app_can_be_selected_for_web_destinations(self):
         actions, _ = desktop_macos.workspace_plan({

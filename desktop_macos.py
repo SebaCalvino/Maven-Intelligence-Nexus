@@ -61,6 +61,13 @@ def terminal_resume_argv(executable, session_id, cwd):
     return (OSASCRIPT, "-e", TERMINAL_SCRIPT, "--", command)
 
 
+def terminal_session_limit(config):
+    limit = config.get("macos_terminal_session_limit", 3)
+    if type(limit) is not int or not 1 <= limit <= 10:
+        raise ValueError("macos_terminal_session_limit debe ser un entero de 1 a 10.")
+    return limit
+
+
 def workspace_plan(config):
     volume = config.get("macos_output_volume")
     if volume is not None and (type(volume) is not int or not 0 <= volume <= 100):
@@ -68,6 +75,7 @@ def workspace_plan(config):
     resume_terminal = config.get("macos_resume_terminal", False)
     if not isinstance(resume_terminal, bool):
         raise ValueError("macos_resume_terminal debe ser true o false.")
+    terminal_session_limit(config)
     browser_app = config.get("macos_browser_app", CHROME)
     if not isinstance(browser_app, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}", browser_app):
         raise ValueError("macos_browser_app debe ser el nombre de una aplicación instalada.")
@@ -109,12 +117,14 @@ def run_action(action):
 
 
 def restore_workspace(live):
-    actions, resume_terminal = workspace_plan(workspace_settings())
+    config = workspace_settings()
+    actions, resume_terminal = workspace_plan(config)
+    limit = terminal_session_limit(config)
     if not live:
         for action in actions:
             print(f"Simulación: {action.label}")
         if resume_terminal:
-            print("Simulación: reanudar hasta tres sesiones locales de Claude Code en Terminal")
+            print(f"Simulación: reanudar hasta {limit} sesiones locales de Claude Code en Terminal")
         return
 
     require_unlocked()
@@ -125,7 +135,8 @@ def restore_workspace(live):
         if not executable:
             print("Claude Code: falta claude en PATH.", file=sys.stderr)
             return
-        sessions = recent_claude_sessions(Path.home() / ".claude" / "projects", entrypoint="cli")
+        sessions = recent_claude_sessions(Path.home() / ".claude" / "projects", limit=limit,
+                                         entrypoint="cli")
         if not sessions:
             print("Claude Code: no se encontraron sesiones locales de la CLI.", file=sys.stderr)
         for index, (session_id, cwd) in enumerate(sessions, 1):
