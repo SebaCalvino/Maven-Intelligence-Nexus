@@ -41,6 +41,7 @@ class Gate:
         default_hotword = "Maven" if any("maven" in s.split() for s in self.phrases) else None
         configured_hotword = profile.get("hotword", default_hotword)
         self.hotword = configured_hotword.strip() or None if isinstance(configured_hotword, str) else None
+        self.language = profile.get("language", "es")
 
     def clap(self, now):
         if now < self.ready or self.listening(now):
@@ -298,7 +299,7 @@ def confirm_voice(model, samples, gate, captured_at, debug_voice):
         print("La ventana terminó sin audio para transcribir.", flush=True)
         return False
     segments, _ = model.transcribe(
-        samples, language="es", vad_filter=True, condition_on_previous_text=False,
+        samples, language=gate.language, vad_filter=True, condition_on_previous_text=False,
         vad_parameters={"min_silence_duration_ms": 250}, hotwords=gate.hotword,
     )
     value = " ".join(part.text for part in segments).strip()
@@ -513,6 +514,9 @@ def validate_profile(profile):
     hotword = profile.get("hotword")
     if hotword is not None and (not isinstance(hotword, str) or len(hotword) > 64 or any(ord(char) < 32 for char in hotword)):
         raise ValueError("Hotword debe ser texto de hasta 64 caracteres o null.")
+    language = profile.get("language", "es")
+    if language is not None and (not isinstance(language, str) or not re.fullmatch(r"[a-z]{2,3}", language)):
+        raise ValueError("language debe ser un código de idioma de Whisper o null.")
     if type(threshold) is not int or not 0 < threshold < 32768:
         raise ValueError("Umbral fuera de rango.")
     return times

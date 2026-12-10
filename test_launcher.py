@@ -49,6 +49,28 @@ class LauncherTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_profile({**profile, "hotword": 123})
 
+    def test_voice_language_can_be_selected_or_detected(self):
+        import numpy as np
+        from types import SimpleNamespace
+        from launcher import confirm_voice
+
+        for language in ("en", None):
+            with self.subTest(language=language):
+                profile = {**self.profile, "phrases": ["Orion, ready"],
+                           "hotword": "Orion", "language": language}
+                validate_profile(profile)
+                gate = Gate(profile)
+                gate.clap(0)
+                gate.clap(.3)
+                model = SimpleNamespace(transcribe=Mock(return_value=(
+                    [SimpleNamespace(text="Orion, ready")], None)))
+                with redirect_stdout(StringIO()):
+                    self.assertTrue(confirm_voice(model, np.array([0.1]), gate, 1, False))
+                self.assertEqual(model.transcribe.call_args.kwargs["language"], language)
+        for invalid in (123, "english", "EN", "en-US", ""):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                validate_profile({**self.profile, "language": invalid})
+
     def setUp(self):
         self.profile = json.loads((ROOT / "profile.example.json").read_text(encoding="utf-8-sig"))
         self.g = Gate(self.profile)
