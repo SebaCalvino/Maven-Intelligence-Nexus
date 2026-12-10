@@ -84,9 +84,28 @@ Copy-Item workspace.example.json workspace.local.json
 
 The demo does not open apps. Edit the two private JSON copies, not the tracked
 examples. Profile settings cover the accepted phrases, clap timing, thresholds
-and simple destinations. Workspace settings hold up to two work chats, up to
-three Claude links, up to two GitHub/X profile URLs, an optional Dot chat URL,
-and an optional Spotify playlist URL. Use links without query parameters.
+and simple destinations. Workspace settings accept any number of work chats,
+Claude Code links and GitHub/X profile URLs, plus an optional Dot chat URL and
+Spotify playlist URL. Every URL is checked against its supported service before
+launch. Use links without query parameters. For example, a workspace can contain
+three chats and three profiles (replace these illustrative links with your own):
+
+```json
+{
+  "work_chats": [
+    "https://chatgpt.com/c/example-one",
+    "https://chatgpt.com/c/example-two",
+    "https://chatgpt.com/c/example-three"
+  ],
+  "claude_code": [],
+  "profiles": [
+    "https://github.com/example-one",
+    "https://github.com/example-two",
+    "https://x.com/example_three"
+  ]
+}
+```
+
 The full workspace currently discovers locally available Claude Desktop and
 Claude Code sessions; the presence of a Claude link is not a promise that a
 web session can be restored. Keep any app sign-in or folder trust prompt manual.
