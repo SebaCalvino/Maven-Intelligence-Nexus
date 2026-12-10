@@ -1,0 +1,129 @@
+"""macOS desktop actions for Maven, using fixed executables and validated destinations."""
+from dataclasses import dataclass
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import sys
+from uuid import UUID
+
+from workspace_common import DOT_URL, recent_claude_sessions, workspace_settings
+
+OPEN = "/usr/bin/open"
+OSASCRIPT = "/usr/bin/osascript"
+CHROME = "Google Chrome"
+
+TERMINAL_SCRIPT = """
+on run argv
+    set resumeCommand to item 1 of argv
+    tell application "Terminal"
+        activate
+        do script resumeCommand
+    end tell
+end run
+"""
+
+
+@dataclass(frozen=True)
+class Action:
+    label: str
+    argv: tuple[str, ...]
+
+
+def session_ready(info, console_key, login_key):
+    # Quartz normally omits the lock flag on an unlocked desktop.
+    return bool(info and info.get(console_key) and info.get(login_key)
+                and not info.get("CGSSessionScreenIsLocked", False))
+
+
+def require_unlocked():
+    from Quartz import CGSessionCopyCurrentDictionary
+
+    if not session_ready(CGSessionCopyCurrentDictionary(),
+                         "kCGSessionOnConsoleKey", "kCGSessionLoginDoneKey"):
+        raise RuntimeError("La sesión gráfica de macOS está bloqueada o inactiva. "
+                           "Abrí el lanzador otra vez desde una sesión desbloqueada.")
+
+
+def destination_argv(uri):
+    if uri == "claude://":
+        return (OPEN, "-a", "Claude")
+    return (OPEN, uri)
+
+
+def chrome_action(label, url):
+    return Action(label, (OPEN, "-a", CHROME, url))
+
+
+def terminal_resume_argv(executable, session_id, cwd):
+    command = f"cd {shlex.quote(str(cwd))} && {shlex.join((executable, '--resume', session_id))}"
+    return (OSASCRIPT, "-e", TERMINAL_SCRIPT, "--", command)
+
+
+def workspace_plan(config):
+    volume = config.get("macos_output_volume")
+    if volume is not None and (type(volume) is not int or not 0 <= volume <= 100):
+        raise ValueError("macos_output_volume debe ser un entero entre 0 y 100.")
+    resume_terminal = config.get("macos_resume_terminal", False)
+    if not isinstance(resume_terminal, bool):
+        raise ValueError("macos_resume_terminal debe ser true o false.")
+
+    actions = [Action("Claude Desktop", (OPEN, "-a", "Claude"))]
+    if volume is not None:
+        actions.insert(0, Action(f"Volumen de salida al {volume} %",
+                                 (OSASCRIPT, "-e", f"set volume output volume {volume}")))
+    for index, url in enumerate(config.get("work_chats", []), 1):
+        if url.startswith("https://chatgpt.com/local/"):
+            try:
+                thread = UUID(url.rsplit("/", 1)[1])
+            except ValueError as exc:
+                raise ValueError("El chat local de Codex requiere un ID de hilo UUID.") from exc
+            actions.append(Action(f"Hilo local {index} de Codex", (OPEN, f"codex://threads/{thread}")))
+        else:
+            actions.append(chrome_action(f"Chat de trabajo {index}", url))
+    for url in config.get("claude_code", []):
+        actions.append(chrome_action("Sesión web de Claude Code", url))
+    for url in config.get("profiles", []):
+        actions.append(chrome_action("Perfil de GitHub o X", url))
+    if config.get("spotify_playlist"):
+        actions.append(chrome_action("Playlist de Spotify (reproducción manual)", config["spotify_playlist"]))
+    if config.get("dot_url", DOT_URL) != DOT_URL:
+        actions.append(chrome_action("Chat de tu Dot (iniciar llamada desde Chrome)", config["dot_url"]))
+    return actions, resume_terminal
+
+
+def run_action(action):
+    require_unlocked()
+    try:
+        subprocess.run(action.argv, check=True, timeout=15, capture_output=True)
+    except (OSError, subprocess.SubprocessError) as exc:
+        # subprocess exceptions may contain full arguments with private links or local paths.
+        print(f"{action.label}: macOS no confirmó la solicitud ({type(exc).__name__}).",
+              file=sys.stderr)
+    else:
+        print(f"{action.label}: apertura solicitada.", flush=True)
+
+
+def restore_workspace(live):
+    actions, resume_terminal = workspace_plan(workspace_settings())
+    if not live:
+        for action in actions:
+            print(f"Simulación: {action.label}")
+        if resume_terminal:
+            print("Simulación: reanudar hasta tres sesiones locales de Claude Code en Terminal")
+        return
+
+    require_unlocked()
+    for action in actions:
+        run_action(action)
+    if resume_terminal:
+        executable = shutil.which("claude")
+        if not executable:
+            print("Claude Code: falta claude en PATH.", file=sys.stderr)
+            return
+        sessions = recent_claude_sessions(Path.home() / ".claude" / "projects", entrypoint="cli")
+        if not sessions:
+            print("Claude Code: no se encontraron sesiones locales de la CLI.", file=sys.stderr)
+        for index, (session_id, cwd) in enumerate(sessions, 1):
+            run_action(Action(f"Claude Code terminal {index}",
+                              terminal_resume_argv(executable, session_id, cwd)))
