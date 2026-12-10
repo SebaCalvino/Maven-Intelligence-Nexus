@@ -1,0 +1,35 @@
+name: Launcher tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  launcher:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -v
+      - run: python launcher.py demo
+      - if: runner.os == 'macOS'
+        run: |
+          python -c "from Quartz import CGSessionCopyCurrentDictionary"
+          python launcher.py demo --workspace
+      - if: runner.os == 'Windows'
+        run: |
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./maven-on-unlock.ps1 -Demo

@@ -1,11 +1,73 @@
 # Maven Intelligence Nexus
 
-An experimental, local-first workspace launcher for Windows. After a deliberate
-two-clap and voice trigger, it can open or restore configured applications and
-arrange them across one or two displays. Windows itself always handles sign-in
-and unlocking; Maven never enters a password or bypasses a locked desktop.
+**[Abrir la demo interactiva / Open the interactive demo](https://sebacalvino.github.io/Maven-Intelligence-Nexus/)**
 
-## Quick start
+Use the link above to try the controls shown in this preview.
+
+[![Screenshot of the simulated Maven desktop across two displays, with Claude and Terminal on the left and Maven, Codex, Chrome and Spotify on the right](docs/preview.png)](https://sebacalvino.github.io/Maven-Intelligence-Nexus/)
+
+The Spanish-language demo shows the unlock, two claps, a confirmation phrase,
+and a two-monitor workspace. It uses fictional data and runs entirely in the
+browser. It needs no account or microphone.
+
+Maven is an experimental, local-first workspace launcher for Windows and macOS.
+Two claps and a recognized phrase open configured destinations. The OS handles
+sign-in and unlocking.
+
+## macOS quick start
+
+Use a graphical macOS session and Python 3.12. Open Terminal after unlocking
+your Mac and run these commands from the repo root.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp -n profile.example.json profile.local.json
+cp -n workspace.example.json workspace.local.json
+python launcher.py demo
+python launcher.py demo --workspace
+```
+
+The demos only print their plan. Edit `profile.local.json` for the activation
+phrases and simple destinations. Edit `workspace.local.json` for the workspace
+you want to open with `--workspace`. These local files are ignored by Git.
+
+Download the multilingual model once, then identify and calibrate your input.
+
+```sh
+python -c "from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-tiny',local_dir='whisper-tiny',allow_patterns=['config.json','model.bin','tokenizer.json','vocabulary.txt'])"
+python launcher.py devices
+python launcher.py diagnose --device N --calibrate
+python launcher.py listen --device N --workspace
+```
+
+Replace `N` with the input number from `devices`, or omit `--device N` to use
+the default mic. If macOS asks, allow microphone access for Terminal (or your
+terminal app) in System Settings → Privacy & Security → Microphone. During
+`diagnose`, `Par aceptado` means the clap detector accepted your timing. Use
+`--threshold N` with the suggested threshold when needed. Press Ctrl+C to exit.
+Clap twice, wait for `Decí la frase`, then say **“Maven, estoy de vuelta.”**
+Wait for `Frase confirmada` and the simulated plan. Add `--launch` only when
+you're ready to open the apps. Omit `--workspace` to use the simpler
+`profile.local.json` destinations. Audio stays in memory and transcription
+uses the local model. Use `--debug-voice` in a dry run to see the transcript.
+
+macOS starts listening only when you run the command in an active, unlocked
+desktop session. The launcher checks the local graphical session during
+capture and exits when it detects a lock or leaves the active session. Restart
+it explicitly after unlocking. There is no unlock hook or background install.
+
+| Integration | macOS behavior |
+| --- | --- |
+| Claude Desktop | Opens Claude. Select Desktop's local sessions in the app. Configured `claude_code` web links open in Chrome. |
+| Claude Code in Terminal | Optional. Set `"macos_resume_terminal": true`. It requests up to three recent CLI sessions in Apple Terminal using their original local directories. Install `claude` on PATH, use a POSIX-compatible Terminal shell (such as the default zsh), and approve Terminal automation if macOS asks. Handle Claude sign-in and folder trust in Claude. |
+| Codex | `work_chats` entries of the form `https://chatgpt.com/local/<thread-uuid>` request the matching local thread in the installed app. Other supported ChatGPT chat links open in Chrome. |
+| Chrome and Maven | `profiles` opens GitHub or X links in Chrome. Set `dot_url` to your exact Dot chat URL and use **Iniciar llamada** in the browser. Chrome handles sign-in and its own microphone permission. The automatic call extension flow below is for Windows. |
+| Spotify and output volume | `spotify_playlist` opens the playlist in Chrome. Start playback there. To request a system output level, set `"macos_output_volume": 40` (or another integer from 0 to 100). The output device must support system volume control. |
+| Displays | Apps open with macOS window placement. Tile them with the window controls on one screen or move them between screens in a two-screen setup. Automatic placement and Accessibility access are omitted in this preview. |
+
+## Windows quick start
 
 Use Windows 11, Python 3.12, and PowerShell. Chrome, Windows Terminal, Claude
 Desktop, Claude Code, Codex, and Spotify are optional, depending on what you
@@ -94,6 +156,14 @@ unpacked extension in only the profile where you use the Dot. Test
 to the expected origin. Remove the extension or disable the unlock listener
 to stop. The site's controls and microphone prompts may require manual action.
 
+## Demo hosting
+
+Open `docs/index.html` locally to run the same demo without a server. GitHub
+Pages publishes the root of the `gh-pages` branch, which contains only the
+static files from `docs/`. To publish updates, split the updated `docs/`
+directory with `git subtree split --prefix=docs HEAD` and push the resulting
+commit to `gh-pages`.
+
 ## Status and license
 
 This is a preview. Automated tests and simulations don't validate every
@@ -103,4 +173,4 @@ tokens are included. Review local configuration before sharing logs.
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Inspired by
 [OpenJarvis](https://github.com/open-jarvis/OpenJarvis); this repository
-contains the standalone Windows launcher.
+contains the standalone launcher for Windows and macOS.

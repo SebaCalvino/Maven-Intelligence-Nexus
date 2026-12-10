@@ -1,4 +1,4 @@
-"""Lanzador local de Maven Intelligence Nexus para Windows."""
+"""Lanzador local de Maven Intelligence Nexus para Windows y macOS."""
 import argparse
 from array import array
 import json
@@ -113,13 +113,24 @@ def targets(profile):
 
 def dispatch(items, live):
     for name, uri in items:
-        if live:
+        if not live:
+            print("Simulación:", name)
+        elif sys.platform == "darwin":
+            from desktop_macos import Action, destination_argv, run_action
+            run_action(Action(name, destination_argv(uri)))
+        else:
             try:
                 os.startfile(uri)
             except OSError:
                 print("Windows no pudo abrir", name, file=sys.stderr)
-        else:
-            print("Simulación:", name)
+
+
+def restore_confirmed_workspace(live):
+    if sys.platform == "darwin":
+        from desktop_macos import restore_workspace
+    else:
+        from restore_workspace import restore_workspace
+    restore_workspace(live)
 
 
 def devices(sd):
@@ -199,10 +210,12 @@ def suggested_threshold(background, claps):
     return max(50, int((floor + peaks[1]) / 2))
 
 
-def calibrate(stream, rate, blocksize):
+def calibrate(stream, rate, blocksize, check_session=None):
     print("Calibración: guardá silencio durante 2 segundos.", flush=True)
     def peak():
         data, overflow = stream.read(blocksize)
+        if check_session:
+            check_session()
         if overflow:
             raise RuntimeError("Audio interrumpido durante la calibración.")
         return max(map(abs, array("h", bytes(data))))
@@ -218,12 +231,14 @@ def calibrate(stream, rate, blocksize):
     return value
 
 
-def diagnose(stream, profile, gate, rate, blocksize, channels):
+def diagnose(stream, profile, gate, rate, blocksize, channels, check_session=None):
     detector = Pulse(profile["threshold"])
     count = peak = energy = frames = 0
     report_blocks = round(0.5 * rate / blocksize)
     while True:
         data, overflow = stream.read(blocksize)
+        if check_session:
+            check_session()
         if overflow:
             raise RuntimeError("Se perdieron muestras. Reiniciá la prueba.")
         samples = pulse_samples(data, channels)
@@ -361,6 +376,12 @@ def listen(profile, gate, items, live, device, diagnostic, calibration, debug_vo
            workspace=False, unlock_trial=False):
     import sounddevice as sd
 
+    check_session = None
+    if sys.platform == "darwin":
+        from desktop_macos import require_unlocked
+        check_session = require_unlocked
+        check_session()
+
     info, settings = capture_format(sd, device)
     index = settings["device"]
     rate = settings["samplerate"]
@@ -369,12 +390,16 @@ def listen(profile, gate, items, live, device, diagnostic, calibration, debug_vo
     host = sd.query_hostapis(info["hostapi"])["name"]
     print(f'Entrada: {index} {info["name"]} [{host}] | {channels} canal(es), {rate} Hz', flush=True)
     if diagnostic or calibration:
+        if check_session:
+            check_session()
         with open_input(sd, settings, blocksize) as stream:
             if calibration:
-                profile["threshold"] = calibrate(stream, rate, blocksize)
+                profile["threshold"] = calibrate(stream, rate, blocksize, check_session)
+                if not diagnostic:
+                    print(f"Umbral sugerido para listen: --threshold {profile['threshold']}")
             if diagnostic:
                 print(f"Intervalo válido: {gate.minimum} a {gate.maximum} s. Ctrl+C para salir.")
-                diagnose(stream, profile, gate, rate, blocksize, channels)
+                diagnose(stream, profile, gate, rate, blocksize, channels, check_session)
                 return
 
     if unlock_trial:
@@ -402,11 +427,15 @@ def listen(profile, gate, items, live, device, diagnostic, calibration, debug_vo
     while True:
         detector = Pulse(profile["threshold"])
         audio = bytearray()
+        if check_session:
+            check_session()
         with open_input(sd, settings, blocksize) as stream:
             start = time.monotonic()
             frames = 0
             while True:
                 frame, overflow = stream.read(blocksize)
+                if check_session:
+                    check_session()
                 frames += 1
                 now = start + frames * blocksize / rate
                 if overflow:
@@ -421,14 +450,15 @@ def listen(profile, gate, items, live, device, diagnostic, calibration, debug_vo
                     if detector.feed(samples):
                         if gate.clap(now):
                             print("Decí la frase.", flush=True)
+        if check_session:
+            check_session()
         if audio:
             samples = whisper_samples(audio, rate, channels)
             audio.clear()
             if confirm_voice(model, samples, gate, captured_at, debug_voice):
                 gate.ready = time.monotonic() + gate.cooldown
                 if workspace:
-                    from restore_workspace import restore_workspace
-                    restore_workspace(live, browser_call=False)
+                    restore_confirmed_workspace(live)
                 else:
                     dispatch(items, live)
         else:
@@ -451,10 +481,12 @@ def main():
                         help="restaurar el espacio de trabajo al confirmar la frase")
     parser.add_argument("--unlock-trial", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.unlock_trial and sys.platform != "win32":
+        parser.error("--unlock-trial solo está disponible en Windows")
     if args.unlock_trial and (args.mode != "listen" or not args.workspace or args.calibrate):
         parser.error("--unlock-trial requiere listen --workspace, sin calibracion")
-    if args.workspace and args.mode != "listen":
-        parser.error("--workspace requiere listen")
+    if args.workspace and args.mode not in ("listen", "demo"):
+        parser.error("--workspace requiere listen o demo")
     if args.debug_voice and (args.mode != "listen" or args.launch):
         parser.error("--debug-voice requiere listen en seco")
     if args.mode == "devices":
@@ -491,7 +523,10 @@ def main():
         if gate.phrase(profile["phrases"][0], second + gate.window / 2):
             title = profile.get("name") or PROJECT_NAME
             print(f"{title} · Activación simulada")
-            dispatch(items, False)
+            if args.workspace:
+                restore_confirmed_workspace(False)
+            else:
+                dispatch(items, False)
     elif args.mode in ("listen", "diagnose"):
         listen(profile, gate, items, args.launch, args.device, args.mode == "diagnose",
                args.calibrate, args.debug_voice, args.workspace, args.unlock_trial)

@@ -1,0 +1,71 @@
+"""Shared validation and local session discovery for workspace launchers."""
+import json
+from pathlib import Path
+import re
+from uuid import UUID
+
+ROOT = Path(__file__).resolve().parent
+DOT_URL = "https://chatgpt.com/dots"
+DOT_CHAT = r"https://chatgpt\.com/dots/[a-zA-Z0-9~-]+"
+CHAT_URL = r"https://chatgpt\.com/(?:local/|c/|g/g-p-[a-zA-Z0-9-]+/c/)[a-zA-Z0-9-]+"
+CLAUDE_URL = r"https://claude\.ai/code/(?:session_|cse_)[a-zA-Z0-9_-]+"
+SPOTIFY_URL = r"https://open\.spotify\.com/playlist/([a-zA-Z0-9]+)"
+PROFILE_URL = r"https://(?:github\.com/[A-Za-z0-9-]+|x\.com/[A-Za-z0-9_]+)"
+
+
+def workspace_settings():
+    path = ROOT / "workspace.local.json"
+    config = json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
+    for key, limit, pattern in (
+        ("work_chats", 2, CHAT_URL), ("claude_code", 3, CLAUDE_URL), ("profiles", 2, PROFILE_URL),
+    ):
+        urls = config.get(key, [])
+        if not isinstance(urls, list) or len(urls) > limit or any(
+            not isinstance(url, str) or not re.fullmatch(pattern, url) for url in urls
+        ):
+            raise ValueError(f"Revisá {key} en workspace.local.json.")
+    playlist = config.get("spotify_playlist", "")
+    if playlist and (not isinstance(playlist, str) or not re.fullmatch(SPOTIFY_URL, playlist)):
+        raise ValueError("Usá el enlace de la playlist de Spotify sin parámetros.")
+    dot_url = config.get("dot_url", DOT_URL)
+    if dot_url != DOT_URL and (not isinstance(dot_url, str) or not re.fullmatch(DOT_CHAT, dot_url)):
+        raise ValueError("El enlace de tu Dot debe apuntar a chatgpt.com/dots.")
+    return config
+
+
+def recent_claude_sessions(projects, limit=3, *, entrypoint=None, exclude=()):
+    sessions = []
+    candidates = sorted(
+        projects.glob("*/*.jsonl"), key=lambda path: path.stat().st_mtime, reverse=True
+    )
+    seen = set(exclude)
+    for candidate in candidates:
+        try:
+            session_id = str(UUID(candidate.stem))
+        except ValueError:
+            continue
+        if session_id in seen:
+            continue
+        try:
+            with candidate.open(encoding="utf-8") as entries:
+                for line_number, line in enumerate(entries):
+                    if line_number >= 100:
+                        break
+                    try:
+                        entry = json.loads(line)
+                    except ValueError:
+                        continue
+                    if entrypoint and entry.get("entrypoint") != entrypoint:
+                        if entry.get("entrypoint") in ("cli", "claude-desktop"):
+                            break
+                        continue
+                    cwd = entry.get("cwd")
+                    if isinstance(cwd, str) and Path(cwd).is_absolute() and Path(cwd).is_dir():
+                        seen.add(session_id)
+                        sessions.append((session_id, Path(cwd)))
+                        break
+        except OSError:
+            continue
+        if len(sessions) == limit:
+            break
+    return sessions
