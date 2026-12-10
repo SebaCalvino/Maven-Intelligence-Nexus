@@ -43,6 +43,20 @@ The hotword helps the local recognizer hear a name; the complete phrase is still
 required to activate. Set `"hotword": null` to disable the hint. Omitting the
 key keeps Maven's previous default behavior.
 
+Recognition defaults to Spanish. For an English activation phrase, use matching
+profile values:
+
+```json
+{
+  "phrases": ["Orion, ready"],
+  "hotword": "Orion",
+  "language": "en"
+}
+```
+
+Set `"language": null` to let Whisper detect the language. Omitting the key
+keeps Spanish recognition. The phrase must still match the recognized text.
+
 ## macOS quick start
 
 Use a graphical macOS session and Python 3.12. Open Terminal after unlocking
