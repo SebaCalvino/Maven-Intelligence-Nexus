@@ -467,6 +467,29 @@ def listen(profile, gate, items, live, device, diagnostic, calibration, debug_vo
         print("Esperando aplausos.", flush=True)
 
 
+def validate_profile(profile):
+    if not isinstance(profile, dict):
+        raise ValueError("El perfil debe ser un objeto JSON.")
+    try:
+        times = [profile[key] for key in ("min_gap", "max_gap", "window", "cooldown")]
+        phrases = profile["phrases"]
+        destinations = profile["destinations"]
+        threshold = profile["threshold"]
+    except KeyError as exc:
+        raise ValueError(f"Falta {exc.args[0]} en el perfil.") from exc
+    if not all(type(value) in (int, float) and math.isfinite(value) and value > 0 for value in times) or times[0] >= times[1]:
+        raise ValueError("Revisá los tiempos positivos y el intervalo entre aplausos.")
+    if not isinstance(phrases, list) or not phrases or not all(
+        isinstance(phrase, str) and normalize(phrase) for phrase in phrases
+    ):
+        raise ValueError("Configurá una lista con al menos una frase válida.")
+    if not isinstance(destinations, list) or any(not isinstance(item, str) for item in destinations):
+        raise ValueError("Destinations debe ser una lista de enlaces o nombres válidos.")
+    if type(threshold) is not int or not 0 < threshold < 32768:
+        raise ValueError("Umbral fuera de rango.")
+    return times
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["demo", "manual", "listen", "devices", "diagnose", "doctor"])
@@ -501,15 +524,11 @@ def main():
     if path == ROOT / "profile.local.json" and not path.exists():
         path = ROOT / "profile.example.json"
     profile = json.loads(path.read_text(encoding="utf-8-sig"))
-    times = [profile[k] for k in ("min_gap", "max_gap", "window", "cooldown")]
-    if not all(isinstance(t, (int, float)) and math.isfinite(t) and t > 0 for t in times) or times[0] >= times[1]:
-        raise ValueError("Revisá los tiempos positivos y el intervalo entre aplausos.")
-    if not profile["phrases"] or not all(isinstance(s, str) and normalize(s) for s in profile["phrases"]):
-        raise ValueError("Configurá al menos una frase válida.")
     if args.threshold is not None:
+        if not isinstance(profile, dict):
+            raise ValueError("El perfil debe ser un objeto JSON.")
         profile["threshold"] = args.threshold
-    if not 0 < profile["threshold"] < 32768:
-        raise ValueError("Umbral fuera de rango.")
+    times = validate_profile(profile)
     if args.unlock_trial:
         profile["phrases"] = [*profile["phrases"], "abrí Maven", "Maven, volví",
                              "Maven, wake up", "Wake up, Maven", "Maven Nexus"]
