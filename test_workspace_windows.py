@@ -73,6 +73,26 @@ class WindowsWorkspaceTests(unittest.TestCase):
                                          "LOCALAPPDATA": directory}, clear=True):
                 self.assertEqual(windows.chrome_path(), chrome)
 
+    def test_edge_can_open_general_workspace_pages(self):
+        with TemporaryDirectory() as directory:
+            edge = Path(directory) / "Microsoft/Edge/Application/msedge.exe"
+            edge.parent.mkdir(parents=True)
+            edge.touch()
+            with patch.dict(os.environ, {"ProgramFiles": str(Path(directory) / "missing"),
+                                         "LOCALAPPDATA": directory}, clear=True):
+                self.assertEqual(windows.browser_path("edge"), edge)
+            config = {"windows_web_browser": "edge", "web_links": ["https://docs.python.org/3/"],
+                      "open_dot": False, "open_claude_desktop": False,
+                      "open_claude_terminal": False, "windows_output_volume": None}
+            with (patch.object(windows, "workspace_settings", return_value=config),
+                  patch.object(windows, "monitor_areas", return_value={"primary": (0, 0, 1000, 800)}),
+                  patch.object(windows, "browser_path", return_value=edge) as selected,
+                  patch.object(windows.subprocess, "Popen") as opened,
+                  redirect_stdout(StringIO())):
+                windows.restore_workspace(True)
+            selected.assert_called_once_with("edge")
+            opened.assert_called_once_with([str(edge), "--new-window", "https://docs.python.org/3/"])
+
     def test_output_volume_can_be_skipped_or_customized(self):
         for volume, expected in ((None, None), (25, "Simulacion: Volumen general de Windows al 25 %")):
             with self.subTest(volume=volume):

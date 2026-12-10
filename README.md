@@ -132,9 +132,12 @@ Use Windows 11, Python 3.12, and PowerShell. Chrome, Windows Terminal, Claude
 Desktop, Claude Code, Codex, and Spotify are optional, depending on what you
 want to restore. Install and sign into the apps separately.
 
-On Windows, Maven can find Chrome installed for all users or only for the
-current user in its default installation directory. If you use browser-based
-workspace features, make sure Chrome is installed under one of those options.
+On Windows, Maven can find Chrome or Edge installed for all users or only for
+the current user in their default installation directories.
+Set `"windows_web_browser": "edge"` in `workspace.local.json` to open
+`work_chats` web links and `web_links` in Microsoft Edge instead. The default
+is `"chrome"`. Dot and the placed GitHub/X profile window still use Chrome;
+`launcher.py doctor` reports both browsers when those phases are enabled.
 
 ```powershell
 python -m venv .venv

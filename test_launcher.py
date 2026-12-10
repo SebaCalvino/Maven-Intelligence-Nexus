@@ -24,6 +24,19 @@ class LauncherTests(unittest.TestCase):
         dispatch.assert_not_called()
         restore.assert_not_called()
 
+    def test_doctor_reports_edge_and_remaining_chrome_dependency(self):
+        output = StringIO()
+        config = {"windows_web_browser": "edge", "open_dot": True}
+        with (patch.object(sys, "argv", ["launcher.py", "doctor"]),
+              patch.object(sys, "platform", "win32"),
+              patch("workspace_common.workspace_settings", return_value=config),
+              patch("restore_workspace.browser_path", side_effect=lambda name: Path(f"{name}.exe")) as found,
+              redirect_stdout(output)):
+            launcher.main()
+        self.assertEqual([call.args[0] for call in found.call_args_list], ["edge", "chrome"])
+        self.assertIn("Navegador web encontrado: edge.exe", output.getvalue())
+        self.assertIn("Chrome para Dot/perfiles: chrome.exe", output.getvalue())
+
     def test_profile_rejects_wrong_json_types(self):
         for changes in ({"min_gap": True}, {"threshold": True},
                         {"phrases": "Maven, volví"}, {"destinations": "claude"},

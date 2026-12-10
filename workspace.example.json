@@ -9,6 +9,7 @@
   "windows_output_volume": null,
   "windows_primary_display": null,
   "windows_secondary_display": null,
+  "windows_web_browser": "chrome",
   "profiles": [],
   "web_links": ["https://docs.python.org/3/"],
   "dot_url": "https://chatgpt.com/dots",

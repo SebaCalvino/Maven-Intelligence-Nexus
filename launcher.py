@@ -584,12 +584,18 @@ def main():
         print(f"Workspace válido: {len(local)} chats locales, {len(web)} chats web, "
               f"{len(config.get('profiles', []))} perfiles.")
         if sys.platform == "win32":
-            from restore_workspace import chrome_path
+            from restore_workspace import browser_path
 
+            browser = config.get("windows_web_browser", "chrome")
             try:
-                print(f"Chrome encontrado: {chrome_path()}")
+                print(f"Navegador web encontrado: {browser_path(browser)}")
             except FileNotFoundError as exc:
-                print(f"Chrome: {exc}")
+                print(f"Navegador web: {exc}")
+            if browser == "edge" and (config.get("open_dot", True) or config.get("profiles")):
+                try:
+                    print(f"Chrome para Dot/perfiles: {browser_path('chrome')}")
+                except FileNotFoundError as exc:
+                    print(f"Chrome para Dot/perfiles: {exc}")
         print("Diagnóstico terminado sin abrir aplicaciones ni micrófono.")
         return
     if args.mode == "demo":

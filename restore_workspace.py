@@ -137,14 +137,22 @@ def app_windows(*process_names, classes=None, title=None):
     return windows
 
 
-def chrome_path():
+def browser_path(browser="chrome"):
+    if browser not in ("chrome", "edge"):
+        raise ValueError("El navegador de Windows debe ser chrome o edge.")
+    relative = ("Google/Chrome/Application/chrome.exe" if browser == "chrome"
+                else "Microsoft/Edge/Application/msedge.exe")
     for base in (os.environ.get("ProgramFiles", r"C:\Program Files"),
                  os.environ.get("ProgramFiles(x86)"), os.environ.get("LOCALAPPDATA")):
         if base:
-            chrome = Path(base) / "Google/Chrome/Application/chrome.exe"
-            if chrome.is_file():
-                return chrome
-    raise FileNotFoundError("No se encontró Google Chrome en las ubicaciones habituales.")
+            executable = Path(base) / relative
+            if executable.is_file():
+                return executable
+    raise FileNotFoundError(f"No se encontró {browser} en las ubicaciones habituales.")
+
+
+def chrome_path():
+    return browser_path("chrome")
 
 
 def frame_aligned_placement(area, outer, visible):
@@ -541,14 +549,14 @@ def restore_workspace(live, browser_call=False):
             workers.submit(run, f"Hilos locales de Codex: {location}", local_codex_phase)
         if web_chats:
             run("Sesiones de trabajo en una ventana", lambda: subprocess.Popen([
-                str(chrome_path()), "--new-window", *web_chats]))
+                str(browser_path(config.get("windows_web_browser", "chrome"))), "--new-window", *web_chats]))
         profiles = config.get("profiles", [])
         if profiles:
             run("GitHub y X juntos a la derecha", lambda: open_chrome_profiles(profiles, profiles_area))
         web_links = config.get("web_links", [])
         if web_links:
             run("Enlaces web del espacio de trabajo", lambda: subprocess.Popen([
-                str(chrome_path()), "--new-window", *web_links]))
+                str(browser_path(config.get("windows_web_browser", "chrome"))), "--new-window", *web_links]))
         if config.get("open_dot", True):
             dot_url = config.get("dot_url", DOT_URL)
             if browser_call:
