@@ -14,7 +14,7 @@
   "model": "whisper-tiny",
   "destinations": [
     "claude",
-    "",
+    "https://docs.github.com/en",
     "",
     ""
   ]
