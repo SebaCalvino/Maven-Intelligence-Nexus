@@ -11,6 +11,7 @@
     "Maven, estoy de vuelta"
   ],
   "hotword": "Maven",
+  "phrase_aliases": [],
   "language": "es",
   "model": "whisper-tiny",
   "destinations": [
