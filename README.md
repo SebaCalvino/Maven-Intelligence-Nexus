@@ -23,6 +23,13 @@ entry. `threshold` must be an integer from 1 to 32767. `min_gap`, `max_gap`,
 `max_gap`. Run `launcher.py doctor` after editing to catch incorrect values
 before activating the microphone.
 
+`model` names a local Whisper model directory. The example value
+`"whisper-tiny"` is relative to this repository; an absolute path such as
+`"/Users/alex/models/whisper-tiny"` on macOS or
+`"C:\\Models\\whisper-tiny"` in Windows JSON can reuse a model stored elsewhere.
+`launcher.py doctor` reports whether the directory exists. It never downloads
+model files; follow the setup command below if the directory is missing.
+
 `destinations` accepts `"claude"` for Claude Desktop and ordinary HTTPS URLs,
 including paths and query parameters. For example,
 `"https://github.com/example/repo?tab=readme"` opens that page after voice
