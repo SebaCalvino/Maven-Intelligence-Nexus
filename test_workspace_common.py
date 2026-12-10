@@ -27,7 +27,10 @@ class WorkspaceConfigTests(unittest.TestCase):
                        {"web_links": ["https://user:pass@example.com"]},
                        {"claude_code": [42]}, {"open_claude_desktop": "false"},
                        {"open_claude_terminal": "false"}, {"open_dot": "false"},
-                       {"windows_output_volume": True}, {"windows_output_volume": 101}):
+                       {"windows_output_volume": True}, {"windows_output_volume": 101},
+                       {"windows_primary_display": ""},
+                       {"windows_secondary_display": 42},
+                       {"windows_primary_display": "DISPLAY1", "windows_secondary_display": "DISPLAY1"}):
             with self.subTest(config=config), self.assertRaises(ValueError):
                 validate_workspace_config(config)
 
