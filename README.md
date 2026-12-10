@@ -14,6 +14,15 @@ Maven is an experimental, local-first workspace launcher for Windows and macOS.
 Two claps and a recognized phrase open configured destinations. The OS handles
 sign-in and unlocking.
 
+## Activation profile
+
+Copy `profile.example.json` to `profile.local.json` and edit the private copy.
+`phrases` and `destinations` must be JSON lists, even when they contain only one
+entry. `threshold` must be an integer from 1 to 32767. `min_gap`, `max_gap`,
+`window` and `cooldown` must be positive numbers, with `min_gap` less than
+`max_gap`. Run `launcher.py doctor` after editing to catch incorrect values
+before activating the microphone.
+
 ## macOS quick start
 
 Use a graphical macOS session and Python 3.12. Open Terminal after unlocking
