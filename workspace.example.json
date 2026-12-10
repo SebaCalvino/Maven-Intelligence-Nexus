@@ -4,6 +4,7 @@
   "open_claude_desktop": false,
   "open_claude_terminal": false,
   "windows_claude_cli_session": null,
+  "windows_claude_desktop_session": null,
   "open_dot": false,
   "macos_browser_app": "Google Chrome",
   "macos_terminal_session_limit": 3,
