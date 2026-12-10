@@ -64,7 +64,9 @@ class WorkspaceConfigTests(unittest.TestCase):
                        {"windows_primary_display": ""},
                        {"windows_secondary_display": 42},
                        {"windows_primary_display": "DISPLAY1", "windows_secondary_display": "DISPLAY1"},
-                       {"windows_web_browser": "firefox"}):
+                       {"windows_web_browser": "firefox"},
+                       {"windows_claude_cli_session": "not-a-uuid"},
+                       {"windows_claude_cli_session": 123}):
             with self.subTest(config=config), self.assertRaises(ValueError):
                 validate_workspace_config(config)
 

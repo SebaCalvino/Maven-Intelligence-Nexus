@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from contextlib import closing
 from io import StringIO
+import json
 import os
 from pathlib import Path
 import sqlite3
@@ -13,6 +14,34 @@ import restore_workspace as windows
 
 
 class WindowsWorkspaceTests(unittest.TestCase):
+    def test_windows_terminal_phase_uses_selected_session(self):
+        ident = "00000000-0000-4000-8000-000000000001"
+        config = {"windows_claude_cli_session": ident, "open_claude_desktop": False,
+                  "open_dot": False, "windows_output_volume": None}
+        with (patch.object(windows, "workspace_settings", return_value=config),
+              patch.object(windows, "monitor_areas", return_value={"primary": (0, 0, 1000, 800)}),
+              patch.object(windows, "latest_claude", return_value=(ident, Path.cwd(), "Chat")) as chosen,
+              patch.object(windows, "open_terminal", return_value="reapertura solicitada"),
+              patch.object(windows, "arrange_claude_terminal"),
+              redirect_stdout(StringIO())):
+            windows.restore_workspace(True)
+        self.assertEqual(chosen.call_args.args[1:], ("cli", ident))
+
+    def test_selects_exact_older_claude_cli_session(self):
+        ids = ["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"]
+        with TemporaryDirectory() as directory:
+            projects = Path(directory) / "projects"
+            project = projects / "demo"
+            project.mkdir(parents=True)
+            for ident in ids:
+                entry = {"type": "user", "entrypoint": "cli", "cwd": directory,
+                         "timestamp": "2026-12-10T10:00:00Z", "message": {"content": "hello"}}
+                (project / f"{ident}.jsonl").write_text(json.dumps(entry) + "\n", encoding="utf-8")
+            chosen, cwd, _ = windows.latest_claude(projects, "cli", ids[0])
+            self.assertEqual((chosen, cwd), (ids[0], Path(directory)))
+            with self.assertRaises(RuntimeError):
+                windows.latest_claude(projects, "cli", "00000000-0000-4000-8000-000000000003")
+
     def test_user_can_choose_primary_and_secondary_displays(self):
         output = StringIO()
         config = {"windows_primary_display": "DISPLAY2",

@@ -272,6 +272,10 @@ not a portable installer or an always-on background service.
 The two-monitor layout puts Claude Desktop and Claude Code terminal on the
 main display, with the Dot, Codex and Chrome on the second. One monitor has
 a simpler layout. This places windows; it does not create native Snap Groups.
+Windows resumes the most recent verifiable Claude Code CLI session by default.
+To choose one, set `"windows_claude_cli_session"` to its UUID from a `.jsonl`
+filename under `~/.claude/projects/*/`. Set it to `null` to use the recent
+session again. An unknown ID reports an error instead of resuming another chat.
 Run `python restore_workspace.py` to see the detected display names. To pick
 which two are used, set `"windows_primary_display": "DISPLAY2"` and
 `"windows_secondary_display": "DISPLAY1"` in `workspace.local.json`, using

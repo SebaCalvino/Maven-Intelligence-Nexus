@@ -293,7 +293,7 @@ def live_claude_entrypoint(session_id):
     return None
 
 
-def latest_claude(projects, source):
+def latest_claude(projects, source, session_id=None):
     latest = None
     paths = sorted(projects.glob("*/*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
     for path in paths:
@@ -301,6 +301,8 @@ def latest_claude(projects, source):
             if latest and path.stat().st_mtime < latest[0] - 1:
                 break
             ident = str(UUID(path.stem))
+            if session_id is not None and ident != str(UUID(session_id)):
+                continue
             title = ""
             last = None
             with path.open(encoding="utf-8") as entries:
@@ -329,7 +331,8 @@ def latest_claude(projects, source):
         except (OSError, ValueError, KeyError):
             continue
     if not latest:
-        raise RuntimeError(f"Sin conversacion verificable de {source}.")
+        raise RuntimeError(f"Sin conversacion verificable de {source}" +
+                           (f" con ID {session_id}." if session_id else "."))
     return latest[1:]
 
 
@@ -517,7 +520,7 @@ def restore_workspace(live, browser_call=False):
         return f"Claude Desktop {ident}: titulo visible verificado."
 
     def terminal_phase():
-        ident, cwd, _ = latest_claude(projects, "cli")
+        ident, cwd, _ = latest_claude(projects, "cli", config.get("windows_claude_cli_session"))
         if not cwd.is_absolute() or not cwd.is_dir():
             raise RuntimeError(f"Falta la carpeta real de la sesion {ident}: {cwd}")
         print(f"Claude Code terminal: {ident} | {cwd}", flush=True)
