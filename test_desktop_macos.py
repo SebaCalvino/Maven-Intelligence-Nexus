@@ -37,9 +37,22 @@ class MacDesktopTests(unittest.TestCase):
             {"macos_output_volume": True},
             {"macos_output_volume": 101},
             {"work_chats": ["https://chatgpt.com/local/new"]},
+            {"macos_browser_app": ""},
+            {"macos_browser_app": "Firefox\nopen -a Evil"},
         ):
             with self.subTest(config=config), self.assertRaises(ValueError):
                 desktop_macos.workspace_plan(config)
+
+    def test_browser_app_can_be_selected_for_web_destinations(self):
+        actions, _ = desktop_macos.workspace_plan({
+            "open_claude_desktop": False,
+            "work_chats": ["https://chatgpt.com/c/example"],
+            "profiles": ["https://github.com/example"],
+            "macos_browser_app": "Firefox",
+        })
+        self.assertTrue(actions)
+        self.assertTrue(all(action.argv[:3] == (desktop_macos.OPEN, "-a", "Firefox")
+                            for action in actions))
 
     def test_claude_desktop_can_be_disabled(self):
         actions, _ = desktop_macos.workspace_plan({"open_claude_desktop": False})
