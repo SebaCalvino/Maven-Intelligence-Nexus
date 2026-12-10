@@ -145,6 +145,28 @@ def devices(sd):
             print(f'{index}: {info["name"]} [{host}]{mark}')
 
 
+def resolve_input_device(sd, selector):
+    if selector is None:
+        return None
+    if isinstance(selector, int) and not isinstance(selector, bool) and selector >= 0:
+        return selector
+    if not isinstance(selector, str) or not selector.strip():
+        raise ValueError("--device requiere un índice o nombre de entrada.")
+    term = selector.strip()
+    if term.isdecimal():
+        return int(term)
+    if term.startswith("-") and term[1:].isdecimal():
+        raise ValueError("--device requiere un índice positivo o cero.")
+    inputs = [(index, info["name"]) for index, info in enumerate(sd.query_devices())
+              if info["max_input_channels"] > 0]
+    exact = [index for index, name in inputs if name.casefold() == term.casefold()]
+    matches = exact or [index for index, name in inputs if term.casefold() in name.casefold()]
+    if len(matches) != 1:
+        reason = "no existe" if not matches else "coincide con varias entradas"
+        raise ValueError(f"--device {reason}; usá un índice de launcher.py devices.")
+    return matches[0]
+
+
 def capture_format(sd, device):
     info = sd.query_devices(device, "input")
     index = info["index"]
@@ -385,7 +407,7 @@ def listen(profile, gate, items, live, device, diagnostic, calibration, debug_vo
         check_session = require_unlocked
         check_session()
 
-    info, settings = capture_format(sd, device)
+    info, settings = capture_format(sd, resolve_input_device(sd, device))
     index = settings["device"]
     rate = settings["samplerate"]
     channels = settings["channels"]
@@ -501,7 +523,7 @@ def main():
     parser.add_argument("mode", choices=["demo", "manual", "listen", "devices", "diagnose", "doctor"])
     parser.add_argument("--launch", action="store_true", help="abrir destinos al confirmar")
     parser.add_argument("--profile", type=Path, default=ROOT / "profile.local.json")
-    parser.add_argument("--device", type=int, help="número de entrada de devices")
+    parser.add_argument("--device", help="índice o nombre único de entrada de devices")
     parser.add_argument("--threshold", type=int, help="umbral temporal")
     parser.add_argument("--calibrate", action="store_true", help="medir ambiente y tres aplausos")
     parser.add_argument("--debug-voice", action="store_true",
@@ -522,8 +544,6 @@ def main():
         import sounddevice as sd
         devices(sd)
         return
-    if args.device is not None and args.device < 0:
-        parser.error("--device requiere un índice positivo o cero")
     if args.mode == "diagnose" and args.launch:
         parser.error("diagnose solo mide niveles")
     path = args.profile

@@ -136,6 +136,24 @@ class LauncherTests(unittest.TestCase):
                                  ("github.com", "https://github.com/example/repo?tab=readme"),
                                  ("example.org", "https://example.org/docs#setup")])
 
+    def test_microphone_can_be_selected_by_unique_name(self):
+        from launcher import resolve_input_device
+
+        audio = Mock()
+        audio.query_devices.return_value = [
+            {"name": "Built-in Microphone", "max_input_channels": 2},
+            {"name": "USB Microphone", "max_input_channels": 1},
+            {"name": "USB Microphone Pro", "max_input_channels": 1},
+            {"name": "USB Speakers", "max_input_channels": 0},
+        ]
+        self.assertEqual(resolve_input_device(audio, "usb microphone pro"), 2)
+        self.assertEqual(resolve_input_device(audio, "built-in"), 0)
+        self.assertEqual(resolve_input_device(audio, "1"), 1)
+        self.assertIsNone(resolve_input_device(audio, None))
+        for selector in ("usb", "missing", "-1", "", True):
+            with self.subTest(selector=selector), self.assertRaises(ValueError):
+                resolve_input_device(audio, selector)
+
 
 class DiagnosticTests(unittest.TestCase):
     def test_calibration(self):
