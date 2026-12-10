@@ -62,11 +62,13 @@ class MacDesktopTests(unittest.TestCase):
             "open_claude_desktop": False,
             "work_chats": ["https://chatgpt.com/c/example"],
             "profiles": ["https://github.com/example"],
+            "web_links": ["https://docs.python.org/3/"],
             "macos_browser_app": "Firefox",
         })
         self.assertTrue(actions)
         self.assertTrue(all(action.argv[:3] == (desktop_macos.OPEN, "-a", "Firefox")
                             for action in actions))
+        self.assertIn("https://docs.python.org/3/", [action.argv[-1] for action in actions])
 
     def test_claude_desktop_can_be_disabled(self):
         actions, _ = desktop_macos.workspace_plan({"open_claude_desktop": False})

@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import re
+from urllib.parse import urlsplit
 from uuid import UUID
 
 ROOT = Path(__file__).resolve().parent
@@ -11,6 +12,22 @@ CHAT_URL = r"https://chatgpt\.com/(?:local/|c/|g/g-p-[a-zA-Z0-9-]+/c/)[a-zA-Z0-9
 CLAUDE_URL = r"https://claude\.ai/code/(?:session_|cse_)[a-zA-Z0-9_-]+"
 SPOTIFY_URL = r"https://open\.spotify\.com/playlist/([a-zA-Z0-9]+)"
 PROFILE_URL = r"https://(?:github\.com/[A-Za-z0-9-]+|x\.com/[A-Za-z0-9_]+)"
+
+
+def https_destination_host(url):
+    """Return the host of a user-selected HTTPS page, without fetching it."""
+    if not isinstance(url, str) or len(url) > 2048 or any(
+        ord(char) < 33 or char == "\\" for char in url
+    ):
+        raise ValueError("El enlace debe ser una URL HTTPS válida.")
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError as exc:
+        raise ValueError("El enlace debe ser una URL HTTPS válida.") from exc
+    if parts.scheme != "https" or not parts.hostname or "@" in parts.netloc or port == 0:
+        raise ValueError("El enlace debe ser una URL HTTPS válida.")
+    return parts.hostname
 
 
 def workspace_settings():
@@ -45,6 +62,11 @@ def validate_workspace_config(config):
                 UUID(url.rsplit("/", 1)[1])
             except ValueError as exc:
                 raise ValueError("El chat local de Codex requiere un ID de hilo UUID.") from exc
+    links = config.get("web_links", [])
+    if not isinstance(links, list):
+        raise ValueError("web_links debe ser una lista de URLs HTTPS.")
+    for url in links:
+        https_destination_host(url)
     playlist = config.get("spotify_playlist", "")
     if playlist and (not isinstance(playlist, str) or not re.fullmatch(SPOTIFY_URL, playlist)):
         raise ValueError("Usá el enlace de la playlist de Spotify sin parámetros.")

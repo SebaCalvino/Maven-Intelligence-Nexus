@@ -22,8 +22,15 @@ class WorkspaceConfigTests(unittest.TestCase):
         for config in ([], {"work_chats": "https://chatgpt.com/c/example"},
                        {"profiles": ["https://example.com/untrusted"]},
                        {"work_chats": ["https://chatgpt.com/local/new"]},
+                       {"web_links": "https://example.com"},
+                       {"web_links": ["http://example.com"]},
+                       {"web_links": ["https://user:pass@example.com"]},
                        {"claude_code": [42]}, {"open_claude_desktop": "false"},
                        {"open_claude_terminal": "false"}, {"open_dot": "false"},
                        {"windows_output_volume": True}, {"windows_output_volume": 101}):
             with self.subTest(config=config), self.assertRaises(ValueError):
                 validate_workspace_config(config)
+
+    def test_accepts_safe_general_web_links(self):
+        config = {"web_links": ["https://docs.python.org/3/", "https://github.com/example?tab=repositories"]}
+        self.assertIs(validate_workspace_config(config), config)
