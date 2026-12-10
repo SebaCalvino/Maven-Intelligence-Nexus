@@ -1,0 +1,21 @@
+"""Validation of user-configured workspace destinations."""
+import unittest
+
+from workspace_common import validate_workspace_config
+
+
+class WorkspaceConfigTests(unittest.TestCase):
+    def test_accepts_more_than_old_fixed_limits(self):
+        config = {
+            "work_chats": [f"https://chatgpt.com/c/chat-{i}" for i in range(6)],
+            "claude_code": [f"https://claude.ai/code/session_{i}" for i in range(6)],
+            "profiles": [f"https://github.com/example-{i}" for i in range(6)],
+        }
+        self.assertIs(validate_workspace_config(config), config)
+
+    def test_rejects_invalid_types_and_destinations(self):
+        for config in ([], {"work_chats": "https://chatgpt.com/c/example"},
+                       {"profiles": ["https://example.com/untrusted"]},
+                       {"claude_code": [42]}):
+            with self.subTest(config=config), self.assertRaises(ValueError):
+                validate_workspace_config(config)
