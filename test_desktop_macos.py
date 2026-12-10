@@ -41,6 +41,10 @@ class MacDesktopTests(unittest.TestCase):
             with self.subTest(config=config), self.assertRaises(ValueError):
                 desktop_macos.workspace_plan(config)
 
+    def test_claude_desktop_can_be_disabled(self):
+        actions, _ = desktop_macos.workspace_plan({"open_claude_desktop": False})
+        self.assertFalse(any(action.label == "Claude Desktop" for action in actions))
+
     def test_terminal_quotes_executable_and_directory(self):
         project = Path("/test/Project 'A'; $HOME")
         exe = "/test/cli's tools/claude"

@@ -507,7 +507,8 @@ def restore_workspace(live, browser_call=False):
         if playlist:
             workers.submit(run, "Ubicar Spotify", lambda: arrange_unique(
                 secondary or primary, "spotify.exe", send_to_back=True))
-        workers.submit(run, "Claude Desktop", desktop_phase)
+        if config.get("open_claude_desktop", True):
+            workers.submit(run, "Claude Desktop", desktop_phase)
         workers.submit(run, "Claude Code terminal", terminal_phase)
         chats = config.get("work_chats", [])
         if chats and all(url.startswith("https://chatgpt.com/local/") for url in chats):
