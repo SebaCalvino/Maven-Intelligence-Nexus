@@ -91,7 +91,9 @@ launch. Set `"open_claude_desktop": false` if Claude Desktop is not installed;
 `true` opens it, and omitting the key keeps the previous behavior. On Windows,
 set `"open_claude_terminal": false` to skip Claude Code in Terminal. On macOS,
 `"macos_resume_terminal": true` opts into resuming CLI sessions. Use links
-without query parameters. For example, a workspace can contain
+without query parameters. If you use a Dot, set `"open_dot": true` and replace
+`dot_url` with its exact chat URL; otherwise the example keeps it disabled.
+`--browser-call` requires `open_dot` to be enabled. For example, a workspace can contain
 three chats and three profiles (replace these illustrative links with your own):
 
 ```json
