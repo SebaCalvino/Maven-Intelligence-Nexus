@@ -10,6 +10,7 @@
     "Maven, enciéndete",
     "Maven, estoy de vuelta"
   ],
+  "hotword": "Maven",
   "model": "whisper-tiny",
   "destinations": [
     "claude",
