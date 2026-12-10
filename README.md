@@ -87,9 +87,9 @@ it explicitly after unlocking. There is no unlock hook or background install.
 | --- | --- |
 | Claude Desktop | Opens Claude. Select Desktop's local sessions in the app. Configured `claude_code` web links open in Chrome. |
 | Claude Code in Terminal | Optional. Set `"macos_resume_terminal": true`. It requests up to three recent CLI sessions in Apple Terminal using their original local directories. Install `claude` on PATH, use a POSIX-compatible Terminal shell (such as the default zsh), and approve Terminal automation if macOS asks. Handle Claude sign-in and folder trust in Claude. |
-| Codex | `work_chats` entries of the form `https://chatgpt.com/local/<thread-uuid>` request the matching local thread in the installed app. Other supported ChatGPT chat links open in Chrome. |
-| Chrome and Maven | `profiles` opens GitHub or X links in Chrome. Set `dot_url` to your exact Dot chat URL and use **Iniciar llamada** in the browser. Chrome handles sign-in and its own microphone permission. The automatic call extension flow below is for Windows. |
-| Spotify and output volume | `spotify_playlist` opens the playlist in Chrome. Start playback there. To request a system output level, set `"macos_output_volume": 40` (or another integer from 0 to 100). The output device must support system volume control. |
+| Codex | `work_chats` entries of the form `https://chatgpt.com/local/<thread-uuid>` request the matching local thread in the installed app. Other supported ChatGPT chat links open in the configured browser. |
+| Browser and Maven | `profiles` opens GitHub or X links in the browser selected by `macos_browser_app`. Set `dot_url` to your exact Dot chat URL and use **Iniciar llamada** in the browser. The browser handles sign-in and its own microphone permission. The automatic call extension flow below is for Windows. |
+| Spotify and output volume | `spotify_playlist` opens the playlist in the configured browser. Start playback there. To request a system output level, set `"macos_output_volume": 40` (or another integer from 0 to 100). The output device must support system volume control. |
 | Displays | Apps open with macOS window placement. Tile them with the window controls on one screen or move them between screens in a two-screen setup. Automatic placement and Accessibility access are omitted in this preview. |
 
 ## Windows quick start
@@ -124,8 +124,11 @@ Spotify playlist URL. Every URL is checked against its supported service before
 launch. Set `"open_claude_desktop": false` if Claude Desktop is not installed;
 `true` opens it, and omitting the key keeps the previous behavior. On Windows,
 set `"open_claude_terminal": false` to skip Claude Code in Terminal. On macOS,
-`"macos_resume_terminal": true` opts into resuming CLI sessions. Use links
-without query parameters. If you use a Dot, set `"open_dot": true` and replace
+`"macos_resume_terminal": true` opts into resuming CLI sessions. Select an
+installed browser with `"macos_browser_app": "Firefox"` (or
+another installed app name). Omitting this key keeps Google Chrome as the
+macOS default; the setting changes web links only and does not install a browser.
+Use links without query parameters. If you use a Dot, set `"open_dot": true` and replace
 `dot_url` with its exact chat URL; otherwise the example keeps it disabled.
 `--browser-call` requires `open_dot` to be enabled. On Windows,
 `"windows_output_volume": null` keeps the current system volume; set an integer
