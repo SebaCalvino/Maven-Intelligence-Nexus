@@ -68,7 +68,7 @@ def workspace_plan(config):
     if not isinstance(resume_terminal, bool):
         raise ValueError("macos_resume_terminal debe ser true o false.")
 
-    actions = [Action("Claude Desktop", (OPEN, "-a", "Claude"))]
+    actions = [Action("Claude Desktop", (OPEN, "-a", "Claude"))] if config.get("open_claude_desktop", True) else []
     if volume is not None:
         actions.insert(0, Action(f"Volumen de salida al {volume} %",
                                  (OSASCRIPT, "-e", f"set volume output volume {volume}")))
