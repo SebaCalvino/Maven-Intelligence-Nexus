@@ -73,6 +73,10 @@ Use Windows 11, Python 3.12, and PowerShell. Chrome, Windows Terminal, Claude
 Desktop, Claude Code, Codex, and Spotify are optional, depending on what you
 want to restore. Install and sign into the apps separately.
 
+On Windows, Maven can find Chrome installed for all users or only for the
+current user in its default installation directory. If you use browser-based
+workspace features, make sure Chrome is installed under one of those options.
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
