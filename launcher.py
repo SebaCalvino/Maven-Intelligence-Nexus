@@ -469,7 +469,7 @@ def listen(profile, gate, items, live, device, diagnostic, calibration, debug_vo
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["demo", "manual", "listen", "devices", "diagnose"])
+    parser.add_argument("mode", choices=["demo", "manual", "listen", "devices", "diagnose", "doctor"])
     parser.add_argument("--launch", action="store_true", help="abrir destinos al confirmar")
     parser.add_argument("--profile", type=Path, default=ROOT / "profile.local.json")
     parser.add_argument("--device", type=int, help="número de entrada de devices")
@@ -515,6 +515,23 @@ def main():
                              "Maven, wake up", "Wake up, Maven", "Maven Nexus"]
     gate = Gate(profile)
     items = targets(profile)
+    if args.mode == "doctor":
+        from workspace_common import split_work_chats, workspace_settings
+
+        config = workspace_settings()
+        local, web = split_work_chats(config.get("work_chats", []))
+        print(f"Perfil válido: {len(items)} destinos; {len(profile['phrases'])} frases.")
+        print(f"Workspace válido: {len(local)} chats locales, {len(web)} chats web, "
+              f"{len(config.get('profiles', []))} perfiles.")
+        if sys.platform == "win32":
+            from restore_workspace import chrome_path
+
+            try:
+                print(f"Chrome encontrado: {chrome_path()}")
+            except FileNotFoundError as exc:
+                print(f"Chrome: {exc}")
+        print("Diagnóstico terminado sin abrir aplicaciones ni micrófono.")
+        return
     if args.mode == "demo":
         gate.clap(0)
         second = sum(times[:2]) / 2

@@ -2,11 +2,26 @@ from array import array
 from contextlib import redirect_stdout
 from io import StringIO
 import json
+import sys
 import unittest
+from unittest.mock import patch
+import launcher
 from launcher import Gate, Pulse, ROOT, targets
 
 
 class LauncherTests(unittest.TestCase):
+    def test_doctor_reports_configuration_without_launching(self):
+        output = StringIO()
+        with (patch.object(sys, "argv", ["launcher.py", "doctor"]),
+              patch.object(launcher, "dispatch") as dispatch,
+              patch.object(launcher, "restore_confirmed_workspace") as restore,
+              redirect_stdout(output)):
+            launcher.main()
+        self.assertIn("Perfil válido:", output.getvalue())
+        self.assertIn("Workspace válido:", output.getvalue())
+        dispatch.assert_not_called()
+        restore.assert_not_called()
+
     def setUp(self):
         self.profile = json.loads((ROOT / "profile.example.json").read_text(encoding="utf-8-sig"))
         self.g = Gate(self.profile)
