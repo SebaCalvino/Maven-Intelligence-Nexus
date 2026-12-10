@@ -1,4 +1,5 @@
 """Validation of user-configured workspace destinations."""
+import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,6 +11,19 @@ from workspace_common import split_work_chats, validate_workspace_config
 
 
 class WorkspaceConfigTests(unittest.TestCase):
+    def test_recent_claude_sessions_can_filter_selected_ids(self):
+        ids = ["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"]
+        with TemporaryDirectory() as directory:
+            projects = Path(directory) / "projects"
+            project = projects / "demo"
+            project.mkdir(parents=True)
+            for ident in ids:
+                (project / f"{ident}.jsonl").write_text(
+                    '{"entrypoint":"cli","cwd":' + json.dumps(directory) + '}\n', encoding="utf-8")
+            sessions = workspace_common.recent_claude_sessions(
+                projects, limit=2, entrypoint="cli", include=[ids[0]])
+        self.assertEqual([ident for ident, _ in sessions], [ids[0]])
+
     def test_alternate_workspace_file_can_be_selected(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "team.json"

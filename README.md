@@ -168,7 +168,11 @@ set `"open_claude_terminal": false` to skip Claude Code in Terminal. On macOS,
 `"macos_resume_terminal": true` opts into resuming CLI sessions. Set
 `"macos_terminal_session_limit"` from 1 to 10 to choose how many recent
 sessions to reopen; the default is 3, and it applies only when resuming is
-enabled. Select an
+enabled. To reopen particular local CLI sessions, add their UUIDs in order to
+`"macos_cli_sessions"`. Their UUIDs are the `.jsonl` filenames under
+`~/.claude/projects/*/`; this list is used only with
+`"macos_resume_terminal": true` and replaces the recent-session limit. Missing
+IDs are reported and are never replaced with a different session. Select an
 installed browser with `"macos_browser_app": "Firefox"` (or
 another installed app name). Omitting this key keeps Google Chrome as the
 macOS default; the setting changes web links only and does not install a browser.

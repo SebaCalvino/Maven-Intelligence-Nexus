@@ -68,6 +68,19 @@ def terminal_session_limit(config):
     return limit
 
 
+def selected_terminal_sessions(config):
+    ids = config.get("macos_cli_sessions", [])
+    if not isinstance(ids, list) or any(not isinstance(value, str) for value in ids):
+        raise ValueError("macos_cli_sessions debe ser una lista de IDs de sesión.")
+    try:
+        normalized = [str(UUID(value)) for value in ids]
+    except ValueError as exc:
+        raise ValueError("macos_cli_sessions requiere IDs UUID válidos.") from exc
+    if len(set(normalized)) != len(normalized) or len(normalized) > 10:
+        raise ValueError("macos_cli_sessions acepta hasta diez IDs distintos.")
+    return normalized
+
+
 def workspace_plan(config):
     volume = config.get("macos_output_volume")
     if volume is not None and (type(volume) is not int or not 0 <= volume <= 100):
@@ -76,6 +89,7 @@ def workspace_plan(config):
     if not isinstance(resume_terminal, bool):
         raise ValueError("macos_resume_terminal debe ser true o false.")
     terminal_session_limit(config)
+    selected_terminal_sessions(config)
     browser_app = config.get("macos_browser_app", CHROME)
     if not isinstance(browser_app, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}", browser_app):
         raise ValueError("macos_browser_app debe ser el nombre de una aplicación instalada.")
@@ -122,11 +136,13 @@ def restore_workspace(live):
     config = workspace_settings()
     actions, resume_terminal = workspace_plan(config)
     limit = terminal_session_limit(config)
+    selected_ids = selected_terminal_sessions(config)
     if not live:
         for action in actions:
             print(f"Simulación: {action.label}")
         if resume_terminal:
-            print(f"Simulación: reanudar hasta {limit} sesiones locales de Claude Code en Terminal")
+            detail = f"{len(selected_ids)} sesiones elegidas" if selected_ids else f"hasta {limit} recientes"
+            print(f"Simulación: reanudar {detail} de Claude Code en Terminal")
         return
 
     require_unlocked()
@@ -137,8 +153,14 @@ def restore_workspace(live):
         if not executable:
             print("Claude Code: falta claude en PATH.", file=sys.stderr)
             return
-        sessions = recent_claude_sessions(Path.home() / ".claude" / "projects", limit=limit,
-                                         entrypoint="cli")
+        sessions = recent_claude_sessions(Path.home() / ".claude" / "projects",
+                                         limit=len(selected_ids) if selected_ids else limit,
+                                         entrypoint="cli", include=selected_ids)
+        if selected_ids:
+            by_id = {session_id: cwd for session_id, cwd in sessions}
+            for missing in (session_id for session_id in selected_ids if session_id not in by_id):
+                print(f"Claude Code: no se encontró la sesión local {missing}.", file=sys.stderr)
+            sessions = [(session_id, by_id[session_id]) for session_id in selected_ids if session_id in by_id]
         if not sessions:
             print("Claude Code: no se encontraron sesiones locales de la CLI.", file=sys.stderr)
         for index, (session_id, cwd) in enumerate(sessions, 1):
