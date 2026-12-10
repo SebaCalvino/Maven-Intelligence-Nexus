@@ -5,6 +5,7 @@
   "open_claude_terminal": false,
   "open_dot": false,
   "macos_browser_app": "Google Chrome",
+  "macos_terminal_session_limit": 3,
   "windows_output_volume": null,
   "profiles": [],
   "dot_url": "https://chatgpt.com/dots",
