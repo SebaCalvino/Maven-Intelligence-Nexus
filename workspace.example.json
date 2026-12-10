@@ -7,6 +7,8 @@
   "macos_browser_app": "Google Chrome",
   "macos_terminal_session_limit": 3,
   "windows_output_volume": null,
+  "windows_primary_display": null,
+  "windows_secondary_display": null,
   "profiles": [],
   "web_links": ["https://docs.python.org/3/"],
   "dot_url": "https://chatgpt.com/dots",

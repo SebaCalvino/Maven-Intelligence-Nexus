@@ -24,11 +24,15 @@ class WindowsWorkspaceTests(unittest.TestCase):
             windows.restore_workspace(False)
         self.assertIn("Principal (DISPLAY2)", output.getvalue())
         self.assertIn("Segunda (DISPLAY1)", output.getvalue())
+        self.assertIn("Monitores detectados: DISPLAY1, DISPLAY2", output.getvalue())
+        missing_output = StringIO()
         with (patch.object(windows, "workspace_settings", return_value={
                 "windows_primary_display": "MISSING"}),
               patch.object(windows, "monitor_areas", return_value=monitors),
+              redirect_stdout(missing_output),
               self.assertRaises(ValueError)):
             windows.restore_workspace(False)
+        self.assertIn("DISPLAY1, DISPLAY2", missing_output.getvalue())
 
     def test_local_codex_chats_open_requested_threads_in_order(self):
         ids = ["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"]

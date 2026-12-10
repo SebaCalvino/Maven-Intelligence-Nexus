@@ -453,6 +453,7 @@ def restore_workspace(live, browser_call=False):
     started = time.monotonic()
     projects = Path.home() / ".claude" / "projects"
     displays = monitor_areas(primary_first=True)
+    print(f"Monitores detectados: {', '.join(displays) or '(ninguno)'}.")
     main_name = config.get("windows_primary_display") or next(iter(displays), "principal")
     secondary_name = config.get("windows_secondary_display") or next(
         (name for name in displays if name != main_name), main_name)
