@@ -87,7 +87,9 @@ examples. Profile settings cover the accepted phrases, clap timing, thresholds
 and simple destinations. Workspace settings accept any number of work chats,
 Claude Code links and GitHub/X profile URLs, plus an optional Dot chat URL and
 Spotify playlist URL. Every URL is checked against its supported service before
-launch. Use links without query parameters. For example, a workspace can contain
+launch. Set `"open_claude_desktop": false` if Claude Desktop is not installed;
+`true` opens it, and omitting the key keeps the previous behavior. Use links
+without query parameters. For example, a workspace can contain
 three chats and three profiles (replace these illustrative links with your own):
 
 ```json
