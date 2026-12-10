@@ -1,13 +1,14 @@
 # Maven Intelligence Nexus
 
-[![Simulated Maven desktop across two displays, with Claude and Terminal on the left and Maven, Codex, Chrome and Spotify on the right](docs/preview.png)](https://sebacalvino.github.io/Maven-Intelligence-Nexus/)
+**[Abrir la demo interactiva / Open the interactive demo](https://sebacalvino.github.io/Maven-Intelligence-Nexus/)**
 
-[Open the interactive demo](https://sebacalvino.github.io/Maven-Intelligence-Nexus/) · [Demo source and local preview](docs/index.html)
+Use the link above to try the controls shown in this preview.
+
+[![Screenshot of the simulated Maven desktop across two displays, with Claude and Terminal on the left and Maven, Codex, Chrome and Spotify on the right](docs/preview.png)](https://sebacalvino.github.io/Maven-Intelligence-Nexus/)
 
 The Spanish-language demo shows the unlock, two claps, a confirmation phrase,
 and a two-monitor workspace. It uses fictional data and runs entirely in the
-browser. It needs no account or microphone. The public link is served by GitHub
-Pages once published.
+browser. It needs no account or microphone.
 
 Maven is an experimental, local-first workspace launcher for Windows and macOS.
 Two claps and a recognized phrase open configured destinations. The OS handles
@@ -157,10 +158,11 @@ to stop. The site's controls and microphone prompts may require manual action.
 
 ## Demo hosting
 
-Open `docs/index.html` locally to run the same demo without a server. The
-README image is a screenshot of that demo. GitHub Pages publishes the
-`docs/` folder from `main` with **Deploy from a branch**. The hosted page
-becomes available after that source is configured and GitHub builds it.
+Open `docs/index.html` locally to run the same demo without a server. GitHub
+Pages publishes the root of the `gh-pages` branch, which contains only the
+static files from `docs/`. To publish updates, split the updated `docs/`
+directory with `git subtree split --prefix=docs HEAD` and push the resulting
+commit to `gh-pages`.
 
 ## Status and license
 
