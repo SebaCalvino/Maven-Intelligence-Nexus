@@ -128,9 +128,10 @@ Windows accepts a mix of local Codex threads and web chats in `work_chats`:
 ]
 ```
 
-Windows requests the most recent verifiable local Codex thread in the desktop
-app and opens the web links in Chrome. It does not restore every listed local
-thread yet. macOS requests each configured local thread separately.
+Windows opens the first available local Codex thread in the order listed in
+`work_chats` and opens web links in Chrome. It skips missing or archived
+threads and never substitutes an unrelated recent chat. Windows opens at most
+one configured local thread per launch; macOS requests each separately.
 
 The full workspace currently discovers locally available Claude Desktop and
 Claude Code sessions; the presence of a Claude link is not a promise that a
