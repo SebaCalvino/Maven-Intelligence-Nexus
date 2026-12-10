@@ -57,6 +57,12 @@ profile values:
 Set `"language": null` to let Whisper detect the language. Omitting the key
 keeps Spanish recognition. The phrase must still match the recognized text.
 
+Use `python launcher.py devices` to list microphone inputs. `--device` accepts
+either an index or a unique device name; for example,
+`python launcher.py diagnose --device "USB Microphone" --calibrate` and
+`python launcher.py listen --device "USB Microphone"`. If several input names
+match, use the index shown by `devices` to choose the intended microphone.
+
 ## macOS quick start
 
 Use a graphical macOS session and Python 3.12. Open Terminal after unlocking
