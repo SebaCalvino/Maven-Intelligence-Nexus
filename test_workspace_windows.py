@@ -1,6 +1,9 @@
 """Dry-run checks for optional Windows workspace phases."""
 from contextlib import redirect_stdout
 from io import StringIO
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -8,6 +11,15 @@ import restore_workspace as windows
 
 
 class WindowsWorkspaceTests(unittest.TestCase):
+    def test_finds_chrome_installed_for_current_user(self):
+        with TemporaryDirectory() as directory:
+            chrome = Path(directory) / "Google/Chrome/Application/chrome.exe"
+            chrome.parent.mkdir(parents=True)
+            chrome.touch()
+            with patch.dict(os.environ, {"ProgramFiles": str(Path(directory) / "missing"),
+                                         "LOCALAPPDATA": directory}, clear=True):
+                self.assertEqual(windows.chrome_path(), chrome)
+
     def test_output_volume_can_be_skipped_or_customized(self):
         for volume, expected in ((None, None), (25, "Simulacion: Volumen general de Windows al 25 %")):
             with self.subTest(volume=volume):

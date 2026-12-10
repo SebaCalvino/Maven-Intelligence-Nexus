@@ -137,10 +137,13 @@ def app_windows(*process_names, classes=None, title=None):
 
 
 def chrome_path():
-    chrome = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Google/Chrome/Application/chrome.exe"
-    if not chrome.is_file():
-        raise FileNotFoundError("No se encontró Google Chrome.")
-    return chrome
+    for base in (os.environ.get("ProgramFiles", r"C:\Program Files"),
+                 os.environ.get("ProgramFiles(x86)"), os.environ.get("LOCALAPPDATA")):
+        if base:
+            chrome = Path(base) / "Google/Chrome/Application/chrome.exe"
+            if chrome.is_file():
+                return chrome
+    raise FileNotFoundError("No se encontró Google Chrome en las ubicaciones habituales.")
 
 
 def frame_aligned_placement(area, outer, visible):
