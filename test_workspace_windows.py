@@ -13,6 +13,27 @@ import restore_workspace as windows
 
 
 class WindowsWorkspaceTests(unittest.TestCase):
+    def test_user_can_choose_primary_and_secondary_displays(self):
+        output = StringIO()
+        config = {"windows_primary_display": "DISPLAY2",
+                  "windows_secondary_display": "DISPLAY1", "open_dot": False}
+        monitors = {"DISPLAY1": (0, 0, 1000, 800), "DISPLAY2": (1000, 0, 1000, 800)}
+        with (patch.object(windows, "workspace_settings", return_value=config),
+              patch.object(windows, "monitor_areas", return_value=monitors),
+              redirect_stdout(output)):
+            windows.restore_workspace(False)
+        self.assertIn("Principal (DISPLAY2)", output.getvalue())
+        self.assertIn("Segunda (DISPLAY1)", output.getvalue())
+        self.assertIn("Monitores detectados: DISPLAY1, DISPLAY2", output.getvalue())
+        missing_output = StringIO()
+        with (patch.object(windows, "workspace_settings", return_value={
+                "windows_primary_display": "MISSING"}),
+              patch.object(windows, "monitor_areas", return_value=monitors),
+              redirect_stdout(missing_output),
+              self.assertRaises(ValueError)):
+            windows.restore_workspace(False)
+        self.assertIn("DISPLAY1, DISPLAY2", missing_output.getvalue())
+
     def test_local_codex_chats_open_requested_threads_in_order(self):
         ids = ["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"]
         config = {"work_chats": [f"https://chatgpt.com/local/{ident}" for ident in ids],

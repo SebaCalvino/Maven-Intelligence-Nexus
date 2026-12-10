@@ -48,6 +48,14 @@ def validate_workspace_config(config):
     volume = config.get("windows_output_volume", 50)
     if volume is not None and (type(volume) is not int or not 0 <= volume <= 100):
         raise ValueError("windows_output_volume debe ser null o un entero de 0 a 100.")
+    for key in ("windows_primary_display", "windows_secondary_display"):
+        display = config.get(key)
+        if display is not None and (not isinstance(display, str) or not display.strip()
+                                    or any(ord(char) < 32 for char in display)):
+            raise ValueError(f"{key} debe ser el nombre de un monitor o null.")
+    if config.get("windows_primary_display") and (config.get("windows_primary_display") ==
+                                                    config.get("windows_secondary_display")):
+        raise ValueError("Los monitores principal y secundario deben ser distintos.")
     for key, pattern in (
         ("work_chats", CHAT_URL), ("claude_code", CLAUDE_URL), ("profiles", PROFILE_URL),
     ):

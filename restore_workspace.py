@@ -453,8 +453,16 @@ def restore_workspace(live, browser_call=False):
     started = time.monotonic()
     projects = Path.home() / ".claude" / "projects"
     displays = monitor_areas(primary_first=True)
-    main_name, primary = next(iter(displays.items()), ("principal", None))
-    secondary_name, secondary = next(iter(list(displays.items())[1:]), (main_name, None))
+    print(f"Monitores detectados: {', '.join(displays) or '(ninguno)'}.")
+    main_name = config.get("windows_primary_display") or next(iter(displays), "principal")
+    secondary_name = config.get("windows_secondary_display") or next(
+        (name for name in displays if name != main_name), main_name)
+    if main_name not in displays or secondary_name not in displays:
+        raise ValueError("El monitor configurado no está disponible; revisá los nombres en la simulación.")
+    if main_name == secondary_name and config.get("windows_secondary_display"):
+        raise ValueError("Los monitores principal y secundario deben ser distintos.")
+    primary = displays[main_name]
+    secondary = displays[secondary_name] if secondary_name != main_name else None
 
     def run(label, action):
         if not live:

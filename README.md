@@ -253,6 +253,11 @@ not a portable installer or an always-on background service.
 The two-monitor layout puts Claude Desktop and Claude Code terminal on the
 main display, with the Dot, Codex and Chrome on the second. One monitor has
 a simpler layout. This places windows; it does not create native Snap Groups.
+Run `python restore_workspace.py` to see the detected display names. To pick
+which two are used, set `"windows_primary_display": "DISPLAY2"` and
+`"windows_secondary_display": "DISPLAY1"` in `workspace.local.json`, using
+the names your simulation printed. Leave either key as `null` for automatic
+selection.
 
 ## Optional: Spotify desktop
 
