@@ -440,6 +440,8 @@ def open_spotify_playlist(playlist):
 
 def restore_workspace(live, browser_call=False):
     config = workspace_settings()
+    if browser_call and not config.get("open_dot", True):
+        raise ValueError("La llamada de Dot está desactivada en workspace.local.json.")
     started = time.monotonic()
     projects = Path.home() / ".claude" / "projects"
     displays = monitor_areas(primary_first=True)
@@ -521,13 +523,14 @@ def restore_workspace(live, browser_call=False):
         profiles = config.get("profiles", [])
         if profiles:
             run("GitHub y X juntos a la derecha", lambda: open_chrome_profiles(profiles, profiles_area))
-        dot_url = config.get("dot_url", DOT_URL)
-        if browser_call:
-            key = config.get("browser_call_key", "")
-            run(f"Llamada de tu Dot a la izquierda ({secondary_name})",
-                lambda: request_dot_call(browser_action_url(dot_url, "call", key), call))
-        else:
-            run(f"Chat de tu Dot a la izquierda ({secondary_name})", lambda: open_browser_window(dot_url, call))
+        if config.get("open_dot", True):
+            dot_url = config.get("dot_url", DOT_URL)
+            if browser_call:
+                key = config.get("browser_call_key", "")
+                run(f"Llamada de tu Dot a la izquierda ({secondary_name})",
+                    lambda: request_dot_call(browser_action_url(dot_url, "call", key), call))
+            else:
+                run(f"Chat de tu Dot a la izquierda ({secondary_name})", lambda: open_browser_window(dot_url, call))
     print(f"Arranque del escritorio: {time.monotonic()-started:.2f} s", flush=True)
 
 

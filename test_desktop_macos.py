@@ -45,6 +45,12 @@ class MacDesktopTests(unittest.TestCase):
         actions, _ = desktop_macos.workspace_plan({"open_claude_desktop": False})
         self.assertFalse(any(action.label == "Claude Desktop" for action in actions))
 
+    def test_dot_can_be_disabled(self):
+        actions, _ = desktop_macos.workspace_plan({
+            "open_dot": False, "dot_url": "https://chatgpt.com/dots/example"
+        })
+        self.assertFalse(any("Dot" in action.label for action in actions))
+
     def test_terminal_quotes_executable_and_directory(self):
         project = Path("/test/Project 'A'; $HOME")
         exe = "/test/cli's tools/claude"
