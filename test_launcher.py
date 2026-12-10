@@ -2,6 +2,7 @@ from array import array
 from contextlib import redirect_stdout
 from io import StringIO
 import json
+from pathlib import Path
 import sys
 import unittest
 from unittest.mock import Mock, patch
@@ -19,17 +20,27 @@ class LauncherTests(unittest.TestCase):
             launcher.main()
         self.assertIn("Perfil válido:", output.getvalue())
         self.assertIn("Workspace válido:", output.getvalue())
+        self.assertIn("Modelo local:", output.getvalue())
         dispatch.assert_not_called()
         restore.assert_not_called()
 
     def test_profile_rejects_wrong_json_types(self):
         for changes in ({"min_gap": True}, {"threshold": True},
                         {"phrases": "Maven, volví"}, {"destinations": "claude"},
-                        {"phrases": []}):
+                        {"phrases": []}, {"model": None}, {"model": ""},
+                        {"model": "bad\nname"}):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 validate_profile({**self.profile, **changes})
         with self.assertRaises(ValueError):
             validate_profile([])
+
+    def test_local_model_can_use_absolute_or_relative_directory(self):
+        from tempfile import TemporaryDirectory
+        from launcher import model_location
+
+        with TemporaryDirectory() as directory:
+            self.assertEqual(model_location({"model": directory}), Path(directory))
+        self.assertEqual(model_location({"model": "my-model"}), ROOT / "my-model")
 
     def test_custom_hotword_guides_voice_recognition(self):
         import numpy as np

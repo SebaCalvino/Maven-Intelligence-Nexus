@@ -114,6 +114,14 @@ def targets(profile):
     return result
 
 
+def model_location(profile):
+    model = profile.get("model")
+    if not isinstance(model, str) or not model.strip() or any(ord(char) < 32 for char in model):
+        raise ValueError("model debe ser una carpeta local no vacía.")
+    path = Path(model).expanduser()
+    return path if path.is_absolute() else ROOT / path
+
+
 def dispatch(items, live):
     for name, uri in items:
         if not live:
@@ -409,7 +417,7 @@ def listen(profile, gate, items, live, device, diagnostic, calibration, debug_vo
         from unlock_trial import desktop_ready
         if not desktop_ready():
             return
-    model_path = ROOT / profile["model"]
+    model_path = model_location(profile)
     if not model_path.is_dir():
         raise ValueError("Falta el modelo multilingüe local. Consultá README.md.")
     def load_voice_model():
@@ -493,6 +501,7 @@ def validate_profile(profile):
         raise ValueError("Hotword debe ser texto de hasta 64 caracteres o null.")
     if type(threshold) is not int or not 0 < threshold < 32768:
         raise ValueError("Umbral fuera de rango.")
+    model_location(profile)
     return times
 
 
@@ -546,6 +555,8 @@ def main():
         config = workspace_settings()
         local, web = split_work_chats(config.get("work_chats", []))
         print(f"Perfil válido: {len(items)} destinos; {len(profile['phrases'])} frases.")
+        model_path = model_location(profile)
+        print(f"Modelo local: {'disponible' if model_path.is_dir() else 'no encontrado'} ({model_path}).")
         print(f"Workspace válido: {len(local)} chats locales, {len(web)} chats web, "
               f"{len(config.get('profiles', []))} perfiles.")
         if sys.platform == "win32":
