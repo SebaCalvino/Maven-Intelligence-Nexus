@@ -43,6 +43,12 @@ The hotword helps the local recognizer hear a name; the complete phrase is still
 required to activate. Set `"hotword": null` to disable the hint. Omitting the
 key keeps Maven's previous default behavior.
 
+Use `python launcher.py devices` to list microphone inputs. `--device` accepts
+either an index or a unique device name; for example,
+`python launcher.py diagnose --device "USB Microphone" --calibrate` and
+`python launcher.py listen --device "USB Microphone"`. If several input names
+match, use the index shown by `devices` to choose the intended microphone.
+
 ## macOS quick start
 
 Use a graphical macOS session and Python 3.12. Open Terminal after unlocking
