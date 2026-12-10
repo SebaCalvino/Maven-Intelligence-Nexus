@@ -1,5 +1,6 @@
 """Shared validation and local session discovery for workspace launchers."""
 import json
+import os
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
@@ -31,7 +32,14 @@ def https_destination_host(url):
 
 
 def workspace_settings():
-    path = ROOT / "workspace.local.json"
+    selected = os.environ.get("MAVEN_WORKSPACE_CONFIG")
+    if selected is not None and not selected.strip():
+        raise ValueError("MAVEN_WORKSPACE_CONFIG requiere una ruta de archivo.")
+    path = Path(selected).expanduser() if selected is not None else ROOT / "workspace.local.json"
+    if not path.is_absolute():
+        path = ROOT / path
+    if selected is not None and not path.is_file():
+        raise FileNotFoundError(f"No se encontró el workspace configurado: {path}")
     config = json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
     return validate_workspace_config(config)
 
