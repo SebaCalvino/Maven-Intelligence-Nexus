@@ -1,16 +1,48 @@
 """Dry-run checks for optional Windows workspace phases."""
 from contextlib import redirect_stdout
+from contextlib import closing
 from io import StringIO
 import os
 from pathlib import Path
+import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import restore_workspace as windows
 
 
 class WindowsWorkspaceTests(unittest.TestCase):
+    def test_local_codex_chats_open_requested_threads_in_order(self):
+        ids = ["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"]
+        config = {"work_chats": [f"https://chatgpt.com/local/{ident}" for ident in ids],
+                  "open_claude_desktop": False, "open_claude_terminal": False,
+                  "open_dot": False, "windows_output_volume": None}
+        with (patch.object(windows, "workspace_settings", return_value=config),
+              patch.object(windows, "monitor_areas", return_value={"primary": (0, 0, 1000, 800)}),
+              patch.object(windows, "restore_codex") as restore,
+              redirect_stdout(StringIO())):
+            windows.restore_workspace(True)
+        self.assertEqual(restore.call_args_list, [call(None, ident) for ident in ids])
+
+    def test_codex_thread_selects_explicit_verified_id(self):
+        with TemporaryDirectory() as directory:
+            db_path = Path(directory) / ".codex" / "state_5.sqlite"
+            db_path.parent.mkdir()
+            with closing(sqlite3.connect(db_path)) as db, db:
+                db.execute("""CREATE TABLE threads (id TEXT, name TEXT, title TEXT, archived INTEGER,
+                    has_user_event INTEGER, first_user_message TEXT, originator TEXT, thread_source TEXT,
+                    recency_at_ms INTEGER, updated_at_ms INTEGER, updated_at INTEGER)""")
+                for index in (1, 2):
+                    db.execute("INSERT INTO threads VALUES (?,?,?,?,?,?,?,?,?,?,?)", (
+                        f"00000000-0000-4000-8000-00000000000{index}", f"Chat {index}", "",
+                        0, 1, "hi", "Codex Desktop", "user", index, index, index))
+            with patch.object(Path, "home", return_value=Path(directory)):
+                ident, title = windows.codex_thread("00000000-0000-4000-8000-000000000001")
+                self.assertEqual((str(ident), title), ("00000000-0000-4000-8000-000000000001", "Chat 1"))
+                with self.assertRaises(RuntimeError):
+                    windows.codex_thread("00000000-0000-4000-8000-000000000003")
+
     def test_finds_chrome_installed_for_current_user(self):
         with TemporaryDirectory() as directory:
             chrome = Path(directory) / "Google/Chrome/Application/chrome.exe"

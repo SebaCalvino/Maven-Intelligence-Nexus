@@ -21,6 +21,7 @@ class WorkspaceConfigTests(unittest.TestCase):
     def test_rejects_invalid_types_and_destinations(self):
         for config in ([], {"work_chats": "https://chatgpt.com/c/example"},
                        {"profiles": ["https://example.com/untrusted"]},
+                       {"work_chats": ["https://chatgpt.com/local/new"]},
                        {"claude_code": [42]}, {"open_claude_desktop": "false"},
                        {"open_claude_terminal": "false"}, {"open_dot": "false"},
                        {"windows_output_volume": True}, {"windows_output_volume": 101}):
