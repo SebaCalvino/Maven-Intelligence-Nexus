@@ -6,6 +6,7 @@
   "open_dot": false,
   "macos_browser_app": "Google Chrome",
   "macos_terminal_session_limit": 3,
+  "macos_cli_sessions": [],
   "windows_output_volume": null,
   "windows_primary_display": null,
   "windows_secondary_display": null,
