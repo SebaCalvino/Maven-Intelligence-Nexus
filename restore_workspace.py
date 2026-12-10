@@ -250,9 +250,9 @@ def restore_codex(area):
     return f"Hilo solicitado {ident}; titulo visible verificado."
 
 
-def set_volume():
+def set_volume(level):
     from pycaw.pycaw import AudioUtilities
-    AudioUtilities.GetSpeakers().EndpointVolume.SetMasterVolumeLevelScalar(0.5, None)
+    AudioUtilities.GetSpeakers().EndpointVolume.SetMasterVolumeLevelScalar(level / 100, None)
 
 
 def claude_cli():
@@ -501,7 +501,9 @@ def restore_workspace(live, browser_call=False):
         arrange_claude_terminal(terminal_area, reused=status.startswith("ya abierta"))
         return status
 
-    run("Volumen general de Windows al 50 %", set_volume)
+    volume = config.get("windows_output_volume", 50)
+    if volume is not None:
+        run(f"Volumen general de Windows al {volume} %", lambda: set_volume(volume))
     playlist = config.get("spotify_playlist")
     if playlist:
         run("Spotify primero", lambda: open_spotify_playlist(playlist))
