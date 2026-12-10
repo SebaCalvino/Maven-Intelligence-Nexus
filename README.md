@@ -23,6 +23,19 @@ entry. `threshold` must be an integer from 1 to 32767. `min_gap`, `max_gap`,
 `max_gap`. Run `launcher.py doctor` after editing to catch incorrect values
 before activating the microphone.
 
+For a custom name, set a matching phrase and recognition hint in the profile:
+
+```json
+{
+  "phrases": ["Orion, estoy listo"],
+  "hotword": "Orion"
+}
+```
+
+The hotword helps the local recognizer hear a name; the complete phrase is still
+required to activate. Set `"hotword": null` to disable the hint. Omitting the
+key keeps Maven's previous default behavior.
+
 ## macOS quick start
 
 Use a graphical macOS session and Python 3.12. Open Terminal after unlocking

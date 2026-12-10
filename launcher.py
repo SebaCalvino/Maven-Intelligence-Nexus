@@ -37,7 +37,9 @@ class Gate:
             profile[k] for k in ("min_gap", "max_gap", "window", "cooldown")
         ]
         self.phrases = {normalize(s) for s in profile["phrases"]}
-        self.hotword = "Maven" if any("maven" in s.split() for s in self.phrases) else None
+        default_hotword = "Maven" if any("maven" in s.split() for s in self.phrases) else None
+        configured_hotword = profile.get("hotword", default_hotword)
+        self.hotword = configured_hotword.strip() or None if isinstance(configured_hotword, str) else None
 
     def clap(self, now):
         if now < self.ready or self.listening(now):
@@ -485,6 +487,9 @@ def validate_profile(profile):
         raise ValueError("Configurá una lista con al menos una frase válida.")
     if not isinstance(destinations, list) or any(not isinstance(item, str) for item in destinations):
         raise ValueError("Destinations debe ser una lista de enlaces o nombres válidos.")
+    hotword = profile.get("hotword")
+    if hotword is not None and (not isinstance(hotword, str) or len(hotword) > 64 or any(ord(char) < 32 for char in hotword)):
+        raise ValueError("Hotword debe ser texto de hasta 64 caracteres o null.")
     if type(threshold) is not int or not 0 < threshold < 32768:
         raise ValueError("Umbral fuera de rango.")
     return times
